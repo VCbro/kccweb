@@ -1,0 +1,27 @@
+# Render Blueprint: New -> Blueprint -> pick this repo. Secrets are entered in the Render dashboard.
+services:
+  - type: web
+    name: buildstock
+    runtime: node
+    plan: starter            # 'free' works too but sleeps after 15 min idle (first open then takes ~1 min)
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPERADMIN_USERNAME
+        value: owner
+      - key: SUPERADMIN_PASSWORD
+        sync: false
