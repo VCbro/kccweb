@@ -50,7 +50,24 @@ A site incharge sees **only their own site(s)** and **only the cash in their own
 
 ---
 
-## Run on your computer (for testing)
+## Apne PC par chalana (sabse aasan) / Run on your PC, easiest
+
+Database install karne ki zaroorat nahi: project apna private database khud chalata hai.
+
+**Windows:**
+1. https://nodejs.org se **Node.js LTS** install karein.
+2. GitHub par **Code → Download ZIP** karein, zip ko extract karein (Desktop par).
+3. Folder mein **`START-WINDOWS.bat`** par double-click karein. Pehli baar 3-5 minute lagenge (internet chahiye).
+4. Browser mein **http://localhost:4000** khulega. Login: `owner` / `Owner@12345` (phir naya password banana hoga).
+   Demo logins, password `Demo@1234`: `ramesh` (admin), `vijay` (site incharge).
+5. Band karne ke liye kaali window mein `Ctrl + C`, ya window band kar dein. Agli baar phir `START-WINDOWS.bat`.
+
+**Mac / Linux:** `npm install && npm run build && npm run local:demo`
+
+Saara data `.localdb` folder mein rehta hai. Sab kuch shuru se karna ho to server band karke `.localdb` folder delete kar dein.
+Code badalne ke baad (update) `client/dist` folder delete karke phir `START-WINDOWS.bat` chalayein, website dobara build hogi.
+
+## Run on your computer (with your own PostgreSQL)
 
 Needs Node.js 20+ and PostgreSQL.
 

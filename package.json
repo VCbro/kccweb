@@ -12,7 +12,9 @@
     "dev": "node --watch server/index.js",
     "build": "cd client && npm install && npm run build",
     "seed:demo": "node server/seed-demo.js",
-    "test": "node --test server/test/*.test.js"
+    "test": "node --test server/test/*.test.js",
+    "local": "node server/local.js",
+    "local:demo": "node server/local.js --demo"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -27,5 +29,8 @@
     "multer": "^2.5.0",
     "pg": "^8.23.1",
     "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "embedded-postgres": "18.7.0-beta.19"
   }
 }
