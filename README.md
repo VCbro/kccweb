@@ -68,6 +68,11 @@ Database install karne ki zaroorat nahi: project apna private database khud chal
    Demo logins, password `Demo@1234`: `ramesh` (admin), `vijay` (site incharge).
 5. Band karne ke liye kaali window mein `Ctrl + C`, ya window band kar dein. Agli baar phir `START-WINDOWS.bat`.
 
+**Phone par check karna (PC hi server + database):**
+- *Phone aur PC ek hi WiFi par:* `START-WINDOWS.bat` ki kaali window mein `PHONE par (same WiFi): http://192.168.x.x:4000` likha aayega, wahi phone mein kholein. Windows Firewall poochhe to **Private networks** par tick karke *Allow* karein.
+- *Phone mobile data par (alag network):* `START-WINDOWS.bat` chalu rakhte hue **`START-PHONE-INTERNET.bat`** bhi chalayein. Usme `https://....trycloudflare.com` link aayega, wahi phone mein kholein. Window band = link band. Ye link koi bhi khol sakta hai, isliye demo passwords badal lein aur kaam ke baad window band kar dein.
+- PC chalu aur sleep mode se bahar rehna chahiye.
+
 **Mac / Linux:** `npm install && npm run build && npm run local:demo`
 
 Saara data `.localdb` folder mein rehta hai. Sab kuch shuru se karna ho to server band karke `.localdb` folder delete kar dein.

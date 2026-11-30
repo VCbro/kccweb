@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import net from 'node:net';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import 'dotenv/config';
@@ -70,9 +71,14 @@ if (process.argv.includes('--demo') && (fresh || usingOwnDb)) {
 }
 
 const port = process.env.PORT || 4000;
+// Addresses a phone on the same WiFi can open
+const lan = Object.values(os.networkInterfaces()).flat()
+  .filter((n) => n && n.family === 'IPv4' && !n.internal && !n.address.startsWith('169.254.'))
+  .map((n) => `http://${n.address}:${port}`);
 console.log(`
 ============================================================
-  BuildStock chalu ho raha hai:  http://localhost:${port}
+  PC par kholein:      http://localhost:${port}
+  PHONE par (same WiFi):  ${lan.length ? lan.join('   ya   ') : '(WiFi/LAN nahi mila)'}
   Login:  ${process.env.SUPERADMIN_USERNAME} / ${process.env.SUPERADMIN_PASSWORD}  (pehli baar naya password banana hoga)
   Band karne ke liye:  Ctrl + C
 ============================================================
