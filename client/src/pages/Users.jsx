@@ -6,11 +6,13 @@ import { useT } from '../lib/i18n.jsx';
 import { dateTime } from '../lib/format.js';
 import { Loading, ErrorBox, PageHead, Empty, Modal, Field, useAction } from '../components/ui.jsx';
 
-function UserForm({ initial, sites, onClose, onSaved, onTemp }) {
+function UserForm({ initial, sites, users, onClose, onSaved, onTemp }) {
   const t = useT();
   const [f, setF] = useState(initial ? { ...initial, siteIds: initial.sites.map((s) => s.id) } : { name: '', username: '', phone: '', role: 'site_incharge', siteIds: [], active: true });
   const [run, busy] = useAction();
   const toggle = (id) => setF({ ...f, siteIds: f.siteIds.includes(id) ? f.siteIds.filter((x) => x !== id) : [...f.siteIds, id] });
+  // one supervisor per site: show who already has each site
+  const owner = (siteId) => users.find((u) => u.id !== initial?.id && u.sites.some((s) => s.id === siteId));
   const submit = async (e) => {
     e.preventDefault();
     const body = { name: f.name, username: f.username, phone: f.phone || null, role: f.role, siteIds: f.siteIds, active: f.active };
@@ -33,7 +35,15 @@ function UserForm({ initial, sites, onClose, onSaved, onTemp }) {
         {f.role === 'site_incharge' && (
           <Field label={t('assignSites')}>
             <div className="chips">
-              {sites.map((s) => <button type="button" key={s.id} className={f.siteIds.includes(s.id) ? 'on' : ''} onClick={() => toggle(s.id)}>🏗️ {s.name}</button>)}
+              {sites.map((s) => {
+                const other = owner(s.id);
+                return (
+                  <button type="button" key={s.id} className={f.siteIds.includes(s.id) ? 'on' : ''} onClick={() => toggle(s.id)} disabled={Boolean(other)}
+                    title={other ? `${other.name} ${t('siteTaken')}` : ''}>
+                    🏗️ {s.name}{other && <small> · {other.name}</small>}
+                  </button>
+                );
+              })}
             </div>
           </Field>
         )}
@@ -87,7 +97,7 @@ export default function Users() {
         ))}
         {!data.length && <Empty />}
       </div>
-      {form && <UserForm initial={form.id ? form : null} sites={sites} onClose={() => setForm(null)} onSaved={reload} onTemp={setTemp} />}
+      {form && <UserForm initial={form.id ? form : null} sites={sites} users={data} onClose={() => setForm(null)} onSaved={reload} onTemp={setTemp} />}
       {temp && (
         <Modal title="🔑" onClose={() => setTemp(null)}>
           <p>{t('tempPassword')}</p>

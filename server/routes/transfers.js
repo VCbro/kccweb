@@ -7,13 +7,14 @@ import { changeStock } from '../lib/stock.js';
 import { assertOpen } from '../lib/guards.js';
 import { claimFiles } from './files.js';
 import { audit } from '../lib/audit.js';
+import { itemLine, resolveItem } from '../lib/items.js';
 
 const r = Router();
 
 const listSql = `
   SELECT t.*, fl.name AS from_name, fl.type AS from_type, tl.name AS to_name, tl.type AS to_type,
     su.name AS sent_by_name, ru.name AS received_by_name,
-    COALESCE((SELECT json_agg(json_build_object('id',ti.id,'item_id',ti.item_id,'qty',ti.qty,'received_qty',ti.received_qty,'name',i.name,'unit',i.unit) ORDER BY ti.id)
+    COALESCE((SELECT json_agg(json_build_object('id',ti.id,'item_id',ti.item_id,'qty',ti.qty,'received_qty',ti.received_qty,'from_tracked',ti.from_tracked,'name',i.name,'unit',i.unit) ORDER BY ti.id)
       FROM transfer_items ti JOIN items i ON i.id=ti.item_id WHERE ti.transfer_id=t.id), '[]') AS lines
   FROM transfers t JOIN locations fl ON fl.id=t.from_location_id JOIN locations tl ON tl.id=t.to_location_id
   JOIN users su ON su.id=t.sent_by LEFT JOIN users ru ON ru.id=t.received_by`;
@@ -52,12 +53,11 @@ r.post('/', ah(async (req, res) => {
     vehicle_no: z.string().trim().max(30).optional().nullable(),
     note: z.string().trim().max(500).optional().nullable(),
     signature_file_id: z.number().int({ message: 'Bhejne wale ka sign zaroori hai / Sender signature required' }),
-    lines: z.array(z.object({ item_id: z.number().int(), qty: z.number().positive().max(1e9) })).min(1).max(100),
+    // item_id = picked from the source's stock (deducted there); name = typed by hand, not in source stock (not deducted)
+    lines: z.array(itemLine()).min(1).max(100),
   }), req.body);
   if (b.from_location_id === b.to_location_id) throw bad('Same jagah par nahi bhej sakte');
   assertLocation(req.user, b.from_location_id);
-  const ids = b.lines.map((l) => l.item_id);
-  if (new Set(ids).size !== ids.length) throw bad('Ek item do baar hai / Duplicate item');
   const row = await tx(async (c) => {
     await assertOpen(c, b.from_location_id);
     const dest = await assertOpen(c, b.to_location_id);
@@ -68,9 +68,17 @@ r.post('/', ah(async (req, res) => {
        VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
       [b.from_location_id, b.to_location_id, b.vehicle_no || null, b.note || null, req.user.id, b.signature_file_id]
     )).rows[0];
+    const seen = new Set();
     for (const l of b.lines) {
-      await c.query('INSERT INTO transfer_items (transfer_id,item_id,qty) VALUES ($1,$2,$3)', [t.id, l.item_id, l.qty]);
-      await changeStock(c, { locationId: b.from_location_id, itemId: l.item_id, change: -l.qty, reason: 'transfer_out', refType: 'transfer', refId: t.id, note: `Challan #${t.id}`, userId: req.user.id });
+      const tracked = Boolean(l.item_id);
+      const { id: itemId } = await resolveItem(c, l);
+      const key = itemId + ':' + tracked;
+      if (seen.has(key)) throw bad('Ek item do baar hai / Duplicate item');
+      seen.add(key);
+      await c.query('INSERT INTO transfer_items (transfer_id,item_id,qty,from_tracked) VALUES ($1,$2,$3,$4)', [t.id, itemId, l.qty, tracked]);
+      if (tracked) {
+        await changeStock(c, { locationId: b.from_location_id, itemId, change: -l.qty, reason: 'transfer_out', refType: 'transfer', refId: t.id, note: `Challan #${t.id}`, userId: req.user.id });
+      }
     }
     await audit(req, 'transfer_sent', 'transfer', t.id, b, c);
     return t;
@@ -123,7 +131,7 @@ async function revert(req, res, newStatus) {
     if (t.status !== 'in_transit') throw bad('Yeh challan pehle hi ' + t.status);
     const allowed = newStatus === 'rejected' ? canReceive(req.user, t) : (isAdmin(req.user) || t.sent_by === req.user.id);
     if (!allowed) throw forbidden();
-    for (const l of t.lines) {
+    for (const l of t.lines.filter((x) => x.from_tracked)) {
       await changeStock(c, { locationId: t.from_location_id, itemId: l.item_id, change: l.qty, reason: 'transfer_return', refType: 'transfer', refId: t.id, note: `Challan #${t.id} ${newStatus}`, userId: req.user.id });
     }
     await c.query('UPDATE transfers SET status=$2, received_by=$3, received_at=now(), receive_note=$4 WHERE id=$1', [t.id, newStatus, req.user.id, reason]);

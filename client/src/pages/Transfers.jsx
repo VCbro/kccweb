@@ -116,7 +116,7 @@ function TransferView({ id, onClose, onChanged }) {
           <tbody>
             {tr.lines.map((l) => (
               <tr key={l.id}>
-                <td>{l.name}</td>
+                <td>{l.name}{l.from_tracked === false && <span className="tiny muted"> ✏️</span>}</td>
                 <td className="num">{qty(l.qty)} {l.unit}</td>
                 <td className="num">
                   {canReceive ? (

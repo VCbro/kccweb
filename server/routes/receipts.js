@@ -7,19 +7,21 @@ import { changeStock } from '../lib/stock.js';
 import { assertOpen } from '../lib/guards.js';
 import { claimFiles } from './files.js';
 import { audit } from '../lib/audit.js';
+import { itemLine, resolveItem } from '../lib/items.js';
 
 const r = Router();
 
-const lineSchema = z.object({ item_id: z.number().int(), qty: z.number().positive().max(1e9), rate: z.number().min(0).max(1e9).optional().nullable() });
+// A purchase at site = an invoice (no., date, company, amount). Cement/steel bought for use: invoice only, no stock.
+// New material that stays with us (grinder, fan...) is listed in `lines` and is added to that site's stock on approval.
 const body = z.object({
   location_id: z.number().int(),
   receipt_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  bill_no: z.string().trim().max(60).optional().nullable(),
+  bill_no: z.string().trim().min(1, 'Invoice / bill number likhein').max(60),
   supplier: z.string().trim().min(1, 'Company/supplier ka naam likhein').max(120),
   vehicle_no: z.string().trim().max(30).optional().nullable(),
-  amount: z.number().min(0).max(1e11).optional().nullable(),
+  amount: z.number().positive('Amount likhein').max(1e11),
   note: z.string().trim().max(500).optional().nullable(),
-  lines: z.array(lineSchema).min(1, 'Kam se kam ek item').max(100),
+  lines: z.array(itemLine({ rate: z.number().min(0).max(1e9).optional().nullable() })).max(100).default([]),
   file_ids: z.array(z.number().int()).max(10).default([]),
 });
 
@@ -35,6 +37,10 @@ r.get('/', ah(async (req, res) => {
   let where = '1=1' + locationScope(req.user, 'r.location_id', params);
   for (const [k, col] of [['location_id', 'r.location_id'], ['status', 'r.status']]) {
     if (req.query[k]) { params.push(k === 'status' ? String(req.query[k]) : Number(req.query[k])); where += ` AND ${col}=$${params.length}`; }
+  }
+  if (req.query.q) {
+    params.push('%' + String(req.query.q).trim() + '%');
+    where += ` AND (r.bill_no ILIKE $${params.length} OR r.supplier ILIKE $${params.length})`;
   }
   if (req.query.from) { params.push(String(req.query.from)); where += ` AND r.receipt_date >= $${params.length}`; }
   if (req.query.to) { params.push(String(req.query.to)); where += ` AND r.receipt_date <= $${params.length}`; }
@@ -58,13 +64,18 @@ async function applyStock(c, receipt, lines, sign, userId) {
   }
 }
 
+/** Replace the receipt's lines (typed names become items) and return [{item_id, qty}] for stock. */
 async function writeLines(c, id, b) {
   await c.query('DELETE FROM receipt_items WHERE receipt_id=$1', [id]);
+  const out = [];
   for (const l of b.lines) {
-    await c.query('INSERT INTO receipt_items (receipt_id,item_id,qty,rate) VALUES ($1,$2,$3,$4)', [id, l.item_id, l.qty, l.rate ?? null]);
+    const { id: itemId } = await resolveItem(c, l);
+    await c.query('INSERT INTO receipt_items (receipt_id,item_id,qty,rate) VALUES ($1,$2,$3,$4)', [id, itemId, l.qty, l.rate ?? null]);
+    out.push({ item_id: itemId, qty: l.qty });
   }
   await c.query('DELETE FROM receipt_files WHERE receipt_id=$1', [id]);
   for (const f of b.file_ids) await c.query('INSERT INTO receipt_files (receipt_id,file_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [id, f]);
+  return out;
 }
 
 r.post('/', ah(async (req, res) => {
@@ -80,8 +91,8 @@ r.post('/', ah(async (req, res) => {
       [b.location_id, b.receipt_date, b.bill_no || null, b.supplier, b.vehicle_no || null, b.amount ?? null, b.note || null,
         autoApprove ? 'approved' : 'pending', req.user.id, autoApprove ? req.user.id : null, autoApprove ? new Date() : null]
     )).rows[0];
-    await writeLines(c, rec.id, b);
-    if (autoApprove) await applyStock(c, rec, b.lines, +1, req.user.id);
+    const lines = await writeLines(c, rec.id, b);
+    if (autoApprove) await applyStock(c, rec, lines, +1, req.user.id);
     await audit(req, 'receipt_created', 'receipt', rec.id, b, c);
     return rec;
   });
@@ -130,8 +141,8 @@ r.put('/:id', ah(async (req, res) => {
        status = CASE WHEN status='rejected' THEN 'pending' ELSE status END WHERE id=$1 RETURNING *`,
       [rec.id, b.location_id, b.receipt_date, b.bill_no || null, b.supplier, b.vehicle_no || null, b.amount ?? null, b.note || null]
     )).rows[0];
-    await writeLines(c, rec.id, b);
-    if (upd.status === 'approved') await applyStock(c, upd, b.lines, +1, req.user.id);
+    const lines = await writeLines(c, rec.id, b);
+    if (upd.status === 'approved') await applyStock(c, upd, lines, +1, req.user.id);
     await audit(req, 'receipt_updated', 'receipt', rec.id, { before: rec, after: b }, c);
   });
   res.json({ ok: true });

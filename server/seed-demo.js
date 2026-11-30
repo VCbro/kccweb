@@ -50,6 +50,7 @@ await tx(async (c) => {
     await mkUser('Anil Yadav', 'anil', 'site_incharge', '9800000012'),
     await mkUser('Suresh Pawar', 'suresh', 'site_incharge', '9800000013'),
     await mkUser('Mahesh Gupta', 'mahesh', 'site_incharge', '9800000014'),
+    await mkUser('Ganesh More', 'ganesh', 'site_incharge', '9800000015'),
   ];
   const by = owner?.id || a1.id;
 
@@ -62,7 +63,7 @@ await tx(async (c) => {
     await loc('site', 'Lake View Bungalows', 'Lonavala'),
     await loc('site', 'Royal Plaza', 'Hinjewadi, Pune'),
   ];
-  const assign = [[0, 0], [1, 0], [1, 1], [2, 2], [3, 3], [3, 4]];
+  const assign = [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4]]; // one supervisor per site
   for (const [u, si] of assign) await c.query('INSERT INTO site_assignments VALUES ($1,$2) ON CONFLICT DO NOTHING', [inch[u].id, s[si]]);
 
   const it = [];
@@ -92,11 +93,10 @@ await tx(async (c) => {
   await send(g[0], s[1], [[3, 180], [4, 260], [11, 2], [13, 4], [16, 15], [18, 30]], inch[1].id);
   await send(g[1], s[2], [[3, 150], [4, 200], [15, 8], [16, 12]], inch[2].id);
   await send(g[0], s[3], [[5, 120], [6, 40], [12, 3], [17, 20]], inch[3].id);
-  await send(g[2], s[4], [[3, 100], [11, 1], [13, 5]], inch[3].id, true);
+  await send(g[2], s[4], [[3, 100], [11, 1], [13, 5]], inch[4].id, true);
 
   // Material bought at site from suppliers
-  const receipt = async (l, user, supplier, bill, lines, status, daysAgo) => {
-    const amount = lines.reduce((x, [, q, r]) => x + q * r, 0);
+  const receipt = async (l, user, supplier, bill, lines, status, daysAgo, amount) => {
     const r = await ins(`INSERT INTO receipts (location_id,receipt_date,bill_no,supplier,vehicle_no,amount,status,created_by,approved_by,approved_at)
       VALUES ($1, CURRENT_DATE - $2::int, $3,$4,'MH14 GH 7788',$5,$6,$7,$8,$9) RETURNING id`,
       [l, daysAgo, bill, supplier, amount, status, user, status === 'approved' ? by : null, status === 'approved' ? new Date() : null]);
@@ -105,25 +105,21 @@ await tx(async (c) => {
       if (status === 'approved') await changeStock(c, { locationId: l, itemId: it[i], change: q, reason: 'receipt', refType: 'receipt', refId: r.id, userId: user, note: `Bill ${bill} / ${supplier}` });
     }
   };
-  await receipt(s[0], inch[0].id, 'UltraTech Dealer - Shree Traders', 'ST-1182', [[7, 200, 365]], 'approved', 5);
-  await receipt(s[0], inch[0].id, 'Pune Sand Suppliers', 'PSS-77', [[8, 4, 6500], [9, 3, 4200]], 'approved', 4);
-  await receipt(s[1], inch[1].id, 'Ambuja Cement Agency', 'AC-5531', [[7, 150, 370]], 'approved', 3);
-  await receipt(s[2], inch[2].id, 'Jai Hind Steel', 'JHS-901', [[1, 1500, 62]], 'pending', 1);
-  await receipt(s[3], inch[3].id, 'Lonavala Building Material', 'LBM-12', [[7, 80, 380], [8, 2, 7000]], 'pending', 0);
-
-  // Usage
-  for (const [l, i, q, u] of [[s[0], 7, 60, inch[0].id], [s[1], 7, 45, inch[1].id]]) {
-    const r = await ins("INSERT INTO usages (location_id,item_id,qty,usage_date,note,created_by) VALUES ($1,$2,$3,CURRENT_DATE - 1,'Slab casting',$4) RETURNING id", [l, it[i], q, u]);
-    await changeStock(c, { locationId: l, itemId: it[i], change: -q, reason: 'usage', refType: 'usage', refId: r.id, userId: u, note: 'Slab casting' });
-  }
-
+  // Cement / steel bought at site: invoice only, no stock
+  await receipt(s[0], inch[0].id, 'UltraTech Dealer - Shree Traders', 'ST-1182', [], 'approved', 5, 73000);
+  await receipt(s[0], inch[0].id, 'Pune Sand Suppliers', 'PSS-77', [], 'approved', 4, 38600);
+  await receipt(s[1], inch[1].id, 'Ambuja Cement Agency', 'AC-5531', [], 'approved', 3, 55500);
+  await receipt(s[2], inch[2].id, 'Jai Hind Steel', 'JHS-901', [], 'pending', 1, 93000);
+  // New machine bought at site -> goes into stock
+  await receipt(s[3], inch[3].id, 'Bosch Tools Lonavala', 'BT-2207', [[12, 1, 8500]], 'pending', 0, 8500);
   // Cash: office -> incharge, then daily expenses
   const cash = async (l, person, kind, amount, daysAgo, category, desc, status = 'approved') =>
     c.query(`INSERT INTO cash_entries (location_id,person_id,kind,amount,entry_date,category,description,mode,status,created_by,approved_by,approved_at)
       VALUES ($1,$2,$3,$4,CURRENT_DATE - $5::int,$6,$7,$8,$9,$10,$11,$12)`,
       [l, person, kind, amount, daysAgo, category, desc, kind === 'received' ? 'upi' : 'cash', status,
         kind === 'received' ? by : person, status === 'approved' ? by : null, status === 'approved' ? new Date() : null]);
-  const exp = [['labour', 'Mazdoor 8 x 700', 5600], ['food', 'Chai nashta', 450], ['transport', 'Tempo bhada', 1800], ['diesel', 'Mixer diesel 20L', 1900], ['misc', 'Rassi, khile', 320]];
+  const exp = [['side', 'Chai nashta', 450], ['transport', 'Tempo bhada', 1800], ['diesel', 'Mixer diesel 20L', 1900], ['side', 'Rassi, khile', 320], ['Gas cylinder', 'Labour camp gas', 1100]];
+  const names = [['Raju', 'Mistri', 900], ['Shyam', 'Mazdoor', 600], ['Kishan', 'Helper', 550], ['Babulal', 'Carpenter', 850]];
   for (const [u, si] of assign) {
     await cash(s[si], inch[u].id, 'received', 25000, 7, null, 'Office se advance');
     await cash(s[si], inch[u].id, 'received', 15000, 2, null, 'Office se');
@@ -131,10 +127,22 @@ await tx(async (c) => {
       const [cat, desc, amt] = exp[(d + u) % exp.length];
       await cash(s[si], inch[u].id, 'expense', amt + (u * 50), d, cat, desc, d === 0 ? 'pending' : 'approved');
     }
+    // Workers, this month's attendance, and upad (advance)
+    for (const [i, [nm, trade, rate]] of names.entries()) {
+      const w = await ins('INSERT INTO workers (location_id,name,trade,daily_rate,created_by) VALUES ($1,$2,$3,$4,$5) RETURNING id', [s[si], `${nm} ${'ABCDE'[si]}`, trade, rate, inch[u].id]);
+      for (let d = 1; d < new Date().getDate(); d++) {
+        const st = (d + i) % 9 === 0 ? 'L' : (d + i) % 7 === 0 ? 'O' : (d + i) % 11 === 0 ? 'H' : (d + i) % 13 === 0 ? 'A' : 'P';
+        await c.query("INSERT INTO attendance (worker_id, day, status, marked_by) VALUES ($1, date_trunc('month', CURRENT_DATE)::date + ($2::int - 1), $3, $4)", [w.id, d, st, inch[u].id]);
+      }
+      if (i < 2) {
+        await c.query(`INSERT INTO cash_entries (location_id,person_id,kind,amount,entry_date,category,description,mode,status,created_by,approved_by,approved_at,worker_id)
+          VALUES ($1,$2,'expense',$3,CURRENT_DATE - 3,'upad','Ghar bhejne ke liye','cash','approved',$2,$4,now(),$5)`, [s[si], inch[u].id, 2000 + i * 500, by, w.id]);
+      }
+    }
   }
 });
 
 console.log(`Demo data added. Logins (password: ${DEMO_PASSWORD}):
   Admins:        ramesh, sunita
-  Site incharge: vijay, anil, suresh, mahesh`);
+  Supervisors:   vijay, anil, suresh, mahesh, ganesh (one per site)`);
 await pool.end();

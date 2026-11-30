@@ -1,4 +1,3 @@
-import { lazy, Suspense, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useFetch } from '../lib/useFetch.js';
 import { useAuth } from '../lib/auth.jsx';
@@ -6,14 +5,11 @@ import { useT } from '../lib/i18n.jsx';
 import { money, qty, dateTime } from '../lib/format.js';
 import { Loading, ErrorBox, PageHead, Stat, Empty } from '../components/ui.jsx';
 
-const StockScene = lazy(() => import('../three/StockScene.jsx'));
-
 export default function Dashboard() {
   const t = useT();
   const nav = useNavigate();
   const { user, can } = useAuth();
   const { data, error, loading } = useFetch('/dashboard');
-  const [show3d, setShow3d] = useState(() => window.matchMedia('(min-width: 760px)').matches);
 
   if (loading && !data) return <Loading />;
   if (error) return <ErrorBox error={error} />;
@@ -26,7 +22,9 @@ export default function Dashboard() {
       <PageHead title={`${t('hello')}, ${user.name.split(' ')[0]} 🙏`} sub={t(user.role)}>
         <Link className="btn btn-primary" to="/receipts?new=1">{t('newReceipt')}</Link>
         <Link className="btn" to="/cash?new=expense">{t('addExpense')}</Link>
+        <Link className="btn" to="/workers">👷 {t('workersShort')}</Link>
         {can.admin && <Link className="btn" to="/transfers?new=1">{t('newTransfer')}</Link>}
+        <Link className="btn btn-ghost" to="/stock">📦 {t('stockReport')}</Link>
       </PageHead>
 
       <div className="stats">
@@ -53,19 +51,6 @@ export default function Dashboard() {
           </ul>
         </div>
       )}
-
-      <div className="card">
-        <div className="card-head">
-          <h3>🧊 {t('view3d')}</h3>
-          <button className="btn btn-sm" onClick={() => setShow3d(!show3d)}>{show3d ? t('close') : t('show')}</button>
-        </div>
-        {show3d && (locations.length ? (
-          <>
-            <p className="tiny muted">{t('view3dHint')}</p>
-            <Suspense fallback={<Loading />}><StockScene locations={locations} onOpen={(id) => nav('/locations/' + id)} /></Suspense>
-          </>
-        ) : <Empty />)}
-      </div>
 
       <div className="grid-2">
         <div className="card">

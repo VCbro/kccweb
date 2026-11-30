@@ -180,3 +180,41 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_audit_time ON audit_logs(created_at DESC);
+
+-- ===== v2: workers, attendance, upad (advance), one supervisor per site =====
+
+-- Workers (labour) at a site, managed by the site supervisor. daily_rate is visible to admins only.
+CREATE TABLE IF NOT EXISTS workers (
+  id          SERIAL PRIMARY KEY,
+  location_id INT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
+  name        TEXT NOT NULL,
+  phone       TEXT,
+  trade       TEXT,          -- mistri, mazdoor, helper, carpenter...
+  daily_rate  NUMERIC(10,2), -- admin only
+  active      BOOLEAN NOT NULL DEFAULT TRUE,
+  created_by  INT REFERENCES users(id),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_workers_loc ON workers(location_id);
+
+-- One row per worker per day. P=present, H=half day, A=absent, L=leave (raja), O=off/holiday (chhutti)
+CREATE TABLE IF NOT EXISTS attendance (
+  worker_id   INT NOT NULL REFERENCES workers(id) ON DELETE CASCADE,
+  day         DATE NOT NULL,
+  status      TEXT NOT NULL CHECK (status IN ('P','H','A','L','O')),
+  marked_by   INT REFERENCES users(id),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (worker_id, day)
+);
+
+-- Advance (upad) to a worker is an expense linked to the worker
+ALTER TABLE cash_entries ADD COLUMN IF NOT EXISTS worker_id INT REFERENCES workers(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS idx_cash_worker ON cash_entries(worker_id);
+
+-- Items typed by hand in a transfer are not deducted from the source (they were never in its stock)
+ALTER TABLE transfer_items ADD COLUMN IF NOT EXISTS from_tracked BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- Exactly one supervisor per site (keep the earliest assignment if older data had two)
+DELETE FROM site_assignments a USING site_assignments b
+  WHERE a.location_id = b.location_id AND a.user_id > b.user_id;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_one_supervisor_per_site ON site_assignments(location_id);

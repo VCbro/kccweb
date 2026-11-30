@@ -42,6 +42,14 @@ async function setSites(client, userId, siteIds, role) {
   await client.query('DELETE FROM site_assignments WHERE user_id=$1', [userId]);
   if (role !== 'site_incharge' || !siteIds.length) return;
   const valid = await client.query("SELECT id FROM locations WHERE id = ANY($1::int[]) AND type='site'", [siteIds]);
+  // Only one supervisor per site, so that one person is responsible for that site's account
+  const taken = await client.query(
+    `SELECT l.name AS site, u.name AS person FROM site_assignments sa JOIN locations l ON l.id=sa.location_id JOIN users u ON u.id=sa.user_id
+     WHERE sa.location_id = ANY($1::int[]) AND sa.user_id <> $2`, [siteIds, userId]);
+  if (taken.rowCount) {
+    const t = taken.rows[0];
+    throw bad(`${t.site} par pehle se supervisor ${t.person} hai. Pehle unse site hatayein / Site already has a supervisor`);
+  }
   for (const { id } of valid.rows) {
     await client.query('INSERT INTO site_assignments (user_id, location_id) VALUES ($1,$2)', [userId, id]);
   }

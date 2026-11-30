@@ -124,7 +124,7 @@ test('site receipt with bill photo -> pending -> approve adds stock', async () =
   assert.equal((await owner.raw('GET', '/files/' + photo, null, true)).status, 200);
   assert.equal((await inch.post(`/receipts/${r.data.id}/approve`)).status, 403);
   assert.equal((await admin.post(`/receipts/${r.data.id}/approve`)).status, 200);
-  assert.equal((await admin.put(`/receipts/${r.data.id}`, { location_id: ctx.site1, receipt_date: '2026-11-29', supplier: 'x', lines: [{ item_id: ctx.cement, qty: 1 }] })).status, 403, 'admin cannot edit approved');
+  assert.equal((await admin.put(`/receipts/${r.data.id}`, { location_id: ctx.site1, receipt_date: '2026-11-29', bill_no: 'B-77', supplier: 'x', amount: 1, lines: [{ item_id: ctx.cement, qty: 1 }] })).status, 403, 'admin cannot edit approved');
   const s = (await inch.get('/locations/' + ctx.site1)).data.stock.find((x) => x.item_id === ctx.cement);
   assert.equal(s.qty, 100);
   assert.equal((await inch.post('/stock/usages', { location_id: ctx.site1, usage_date: '2026-11-29', lines: [{ item_id: ctx.cement, qty: 30 }] })).status, 200);
@@ -142,21 +142,75 @@ test('cash: office gives money, incharge spends, balance', async () => {
   assert.equal(sum.spent, 2500);
   assert.equal(sum.balance, 7500);
   assert.equal((await other.get('/cash')).data.length, 0);
-  // a second incharge on the same site must not see the first one's cash
+  // only one supervisor per site
   const r2 = await owner.post('/users', { name: 'Second', username: 'sec_' + run, role: 'site_incharge', siteIds: [ctx.site1] });
-  const second = client();
-  await second.post('/auth/login', { username: 'sec_' + run, password: r2.data.tempPassword });
-  await second.post('/auth/change-password', { current: r2.data.tempPassword, next: 'Passw0rd!x' });
-  assert.equal((await second.get('/locations/' + ctx.site1)).data.cash.length, 0);
-  assert.equal((await second.get('/locations')).data[0].cash_balance, 0);
-  assert.equal((await second.get('/cash/summary')).data.length, 0);
+  assert.equal(r2.status, 400, 'second supervisor on same site is refused');
+});
+
+test('invoice only (no stock) and new typed item adds stock', async () => {
+  const before = (await owner.get('/locations/' + ctx.site1)).data.stock.length;
+  const inv = await inch.post('/receipts', { location_id: ctx.site1, receipt_date: '2026-11-29', bill_no: 'INV-' + run, supplier: 'Tata Steel Dealer', amount: 125000 });
+  assert.equal(inv.status, 201, JSON.stringify(inv.data));
+  assert.equal((await inch.post('/receipts', { location_id: ctx.site1, receipt_date: '2026-11-29', supplier: 'x', amount: 5 })).status, 400, 'invoice no required');
+  assert.equal((await admin.post(`/receipts/${inv.data.id}/approve`)).status, 200);
+  assert.equal((await owner.get('/locations/' + ctx.site1)).data.stock.length, before, 'invoice-only adds no stock');
+  const found = (await admin.get('/receipts?q=INV-' + run)).data;
+  assert.equal(found.length, 1);
+  const g = await inch.post('/receipts', { location_id: ctx.site1, receipt_date: '2026-11-29', bill_no: 'BT-1', supplier: 'Bosch', amount: 8500,
+    lines: [{ name: 'Grinder Machine ' + run, unit: 'nos', qty: 1, rate: 8500 }] });
+  assert.equal(g.status, 201, JSON.stringify(g.data));
+  await admin.post(`/receipts/${g.data.id}/approve`);
+  const st = (await owner.get('/locations/' + ctx.site1)).data.stock.find((x) => x.name === 'Grinder Machine ' + run);
+  assert.equal(st?.qty, 1);
+  ctx.grinder = st.item_id;
+});
+
+test('workers, attendance, upad ledger; supervisor never sees rate', async () => {
+  const w = await inch.post('/workers', { location_id: ctx.site1, name: 'Raju', trade: 'Mistri', daily_rate: 999 });
+  assert.equal(w.status, 201);
+  assert.equal(w.data.daily_rate, undefined);
+  assert.equal((await other.post('/workers', { location_id: ctx.site1, name: 'x' })).status, 404);
+  await admin.put('/workers/' + w.data.id, { name: 'Raju', trade: 'Mistri', daily_rate: 800 });
+  await inch.put('/workers/' + w.data.id, { name: 'Raju Bhai', trade: 'Mistri' });
+  for (const [day, st] of [['2026-11-02', 'P'], ['2026-11-03', 'P'], ['2026-11-04', 'H'], ['2026-11-05', 'L']]) {
+    assert.equal((await inch.post('/workers/attendance', { location_id: ctx.site1, day, entries: [{ worker_id: w.data.id, status: st }] })).status, 200);
+  }
+  assert.equal((await inch.post('/workers/attendance', { location_id: ctx.site1, day: '2099-01-01', entries: [{ worker_id: w.data.id, status: 'P' }] })).status, 400);
+  const reg = (await inch.get(`/workers/attendance?location_id=${ctx.site1}&month=2026-11`)).data;
+  assert.equal(reg.marks.length, 4);
+  assert.equal((await inch.post('/cash', { location_id: ctx.site1, kind: 'expense', amount: 500, entry_date: '2026-11-29', category: 'upad' })).status, 400, 'upad needs worker');
+  assert.equal((await inch.post('/cash', { location_id: ctx.site1, kind: 'expense', amount: 500, entry_date: '2026-11-29', category: 'upad', worker_id: w.data.id, description: 'ghar' })).status, 201);
+  assert.equal((await inch.post('/cash', { location_id: ctx.site1, kind: 'expense', amount: 300, entry_date: '2026-11-29', category: 'Gas cylinder' })).status, 201, 'custom category');
+  const sl = (await inch.get(`/workers/${w.data.id}/ledger`)).data;
+  assert.equal(sl.totals.days, 2.5);
+  assert.equal(sl.totals.upad, 500);
+  assert.equal(sl.totals.earned, undefined, 'supervisor sees no money earned');
+  const al = (await admin.get(`/workers/${w.data.id}/ledger`)).data;
+  assert.equal(al.worker.daily_rate, 800, 'supervisor edit kept admin rate');
+  assert.equal(al.totals.earned, 2000);
+  assert.equal(al.totals.balance, 1500);
+  const cats = (await owner.get('/cash/by-category?location_id=' + ctx.site1)).data.map((c) => c.category);
+  assert.ok(cats.includes('upad') && cats.includes('Gas cylinder'));
+});
+
+test('transfer with a hand-typed item is not deducted from source', async () => {
+  const sig = await upload(inch, ctx.site1);
+  const t = await inch.post('/transfers', { from_location_id: ctx.site1, to_location_id: ctx.site2, signature_file_id: sig,
+    lines: [{ name: 'Gas Bottle ' + run, unit: 'nos', qty: 2 }] });
+  assert.equal(t.status, 201, JSON.stringify(t.data));
+  const osig = await upload(other, ctx.site2);
+  assert.equal((await other.post(`/transfers/${t.data.id}/receive`, { signature_file_id: osig })).status, 200);
+  const st = (await other.get('/locations/' + ctx.site2)).data.stock.find((x) => x.name === 'Gas Bottle ' + run);
+  assert.equal(st?.qty, 2);
+  // send it back so site2 is clean; the grinder goes back with the site1 return below
+  ctx.gasItem = st.item_id;
 });
 
 test('site close requires zero stock; return to godown', async () => {
   assert.equal((await owner.post(`/locations/${ctx.site1}/status`, { status: 'closed' })).status, 400);
   const sig = await upload(inch, ctx.site1);
   const t = await inch.post('/transfers', { from_location_id: ctx.site1, to_location_id: ctx.godown, signature_file_id: sig,
-    lines: [{ item_id: ctx.plate, qty: 38 }, { item_id: ctx.cement, qty: 70 }] });
+    lines: [{ item_id: ctx.plate, qty: 38 }, { item_id: ctx.cement, qty: 70 }, { item_id: ctx.grinder, qty: 1 }] });
   assert.equal(t.status, 201, JSON.stringify(t.data));
   assert.equal((await inch.post(`/transfers/${t.data.id}/receive`, { signature_file_id: sig })).status, 403, 'incharge cannot receive at godown');
   const asig = await upload(admin, ctx.godown);
@@ -165,6 +219,18 @@ test('site close requires zero stock; return to godown', async () => {
   assert.equal((await owner.post(`/locations/${ctx.site1}/status`, { status: 'closed' })).status, 200);
   const g = (await owner.get('/locations/' + ctx.godown)).data.stock.find((s) => s.item_id === ctx.plate);
   assert.equal(g.qty, 98);
+});
+
+test('full Excel backup: main admin only, one sheet per location', async () => {
+  const x = await owner.raw('GET', '/reports/backup.xlsx', null, true);
+  assert.equal(x.status, 200);
+  const ExcelJS = (await import('exceljs')).default;
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(Buffer.from(await x.arrayBuffer()));
+  const names = wb.worksheets.map((w) => w.name);
+  assert.ok(names.includes('Summary') && names.includes('Cash (All)'));
+  assert.ok(names.some((n) => n.includes('Site One')), names.join(','));
+  assert.equal((await admin.raw('GET', '/reports/backup.xlsx', null, true)).status, 403);
 });
 
 test('reports and audit', async () => {

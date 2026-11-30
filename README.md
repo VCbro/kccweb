@@ -28,14 +28,20 @@ A site incharge sees **only their own site(s)** and **only the cash in their own
 
 ## Main features
 
+- **One supervisor per site:** each site has exactly one supervisor who does that site's entries, so the account never gets mixed up.
+- **Invoices / bills:** invoice no., invoice date, company and amount. Cement/steel bought for use = invoice only (no stock). New material that stays with us (grinder, fan, tools…) is ticked "new material bought" and goes into that site's stock after approval. Search by invoice no. or company.
+- **Type any item:** in invoices and challans an item not in the list can be typed by hand (e.g. "Gas bottle"). A typed item in a challan is not deducted from the sender (it was never in its stock) and is added at the receiver.
+- **Workers & hazri:** supervisor adds workers, marks daily hazri (present / half day / absent / leave (raja) / off (chhutti)), sees the month register. Admins set a daily rate that supervisors never see.
+- **Worker ledger:** hazri per month + every upad (advance) given; admins also see earned and balance to pay.
+- **Expense heads:** upad (choose worker + details), side expenses (tea/snacks), diesel/petrol (separate), others, or type any new category. Totals per head shown on the cash page.
+- **Full backup:** Main Admin → Reports → *Full backup*: one Excel with summary, all stock, invoices, cash, challans, users, and one sheet per godown/site (new sites get a sheet automatically).
 - **Stock everywhere:** item × location matrix, per-site stock, full ledger of every in/out (who, when, why).
 - **Challan (transfer):** sender signs with a finger → stock leaves the source ("on the way") → receiver enters what actually arrived, signs → stock lands. Shortages are recorded. Reject or cancel returns the stock. Printable challan.
-- **Material received:** date, bill no., company, vehicle, items + rate, bill photos (camera opens directly on phone, photos are compressed before upload).
 - **Material used:** cement/steel consumed at site reduces site stock.
-- **Cash:** office → incharge money (credit) and daily expenses by category (debit), with bill photo. Balance per site per person. Bulk approve.
+- **Cash:** office → supervisor money (credit) and daily expenses (debit). Balance per site. Bulk approve.
 - **Site closing:** return list (returnable items like shuttering, tools, fans, mattresses), one-click "return all to godown" challan; site can only be closed when stock is zero and nothing is in transit.
 - **Reports:** stock, cash, bills, challans, ledger: on screen, **Excel download**, **Print / Save as PDF** (Hindi prints correctly).
-- **3D:** animated construction scene on login; dashboard 3D view where each godown/site is a tower (height = stock, coloured by category). Click a tower to open it. 3D code loads only on those two screens, so the rest of the site stays fast on cheap phones.
+- **3D:** animated construction scene on the login screen only (loads only there, so the app stays fast on cheap phones). No photo uploads, to keep storage small; challan signatures are kept.
 
 ## Security
 
@@ -65,7 +71,7 @@ Database install karne ki zaroorat nahi: project apna private database khud chal
 **Mac / Linux:** `npm install && npm run build && npm run local:demo`
 
 Saara data `.localdb` folder mein rehta hai. Sab kuch shuru se karna ho to server band karke `.localdb` folder delete kar dein.
-Code badalne ke baad (update) `client/dist` folder delete karke phir `START-WINDOWS.bat` chalayein, website dobara build hogi.
+Naya code (update) daalne ke baad bas `START-WINDOWS.bat` chalayein: website har baar apne aap dobara build hoti hai. Purana data rakhna ho to purane folder ka `.localdb` folder naye folder mein copy kar lein.
 
 ## Run on your computer (with your own PostgreSQL)
 

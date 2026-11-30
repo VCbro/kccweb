@@ -23,7 +23,7 @@ function AddStockModal({ loc, items, onClose, onSaved }) {
     <Modal title={`${t('addStock')} — ${loc.name}`} onClose={onClose} wide>
       <form className="form" onSubmit={submit}>
         <p className="tiny muted">{t('opening')}. {t('receipts')} → {t('newReceipt')}</p>
-        <LinesEditor items={items} lines={lines} onChange={setLines} />
+        <LinesEditor items={items} lines={lines} onChange={setLines} allowTyped={false} />
         <Field label={t('note')}><input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} /></Field>
         <button className="btn btn-primary" disabled={busy}>{t('save')}</button>
       </form>
@@ -68,7 +68,7 @@ function UsageModal({ loc, items, onClose, onSaved }) {
     <Modal title={`${t('addUsage')} — ${loc.name}`} onClose={onClose} wide>
       <form className="form" onSubmit={submit}>
         <Field label={t('date')}><input type="date" value={f.usage_date} max={today()} onChange={(e) => setF({ ...f, usage_date: e.target.value })} required /></Field>
-        <LinesEditor items={items} lines={lines} onChange={setLines} available={avail} />
+        <LinesEditor items={items} lines={lines} onChange={setLines} available={avail} allowTyped={false} />
         <Field label={t('note')}><input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="e.g. 2nd floor slab" /></Field>
         <button className="btn btn-primary" disabled={busy}>{t('save')}</button>
       </form>
@@ -115,6 +115,7 @@ export default function LocationDetail() {
         {open && <Link className="btn btn-primary" to={`/receipts?new=1&location=${loc.id}`}>{t('newReceipt')}</Link>}
         {open && <Link className="btn" to="/transfers?new=1" state={{ from: loc.id }}>{t('newTransfer')}</Link>}
         {open && isSite && <button className="btn" onClick={() => setModal('usage')}>{t('addUsage')}</button>}
+        {isSite && <Link className="btn" to={`/workers?location=${loc.id}`}>👷 {t('workersShort')}</Link>}
         {open && can.admin && <button className="btn" onClick={() => setModal('add')}>{t('addStock')}</button>}
         {can.admin && <button className="btn btn-ghost" onClick={() => setModal('edit')}>{t('edit')}</button>}
       </PageHead>

@@ -25,6 +25,7 @@ import transferRoutes from './routes/transfers.js';
 import cashRoutes from './routes/cash.js';
 import dashboardRoutes from './routes/dashboard.js';
 import reportRoutes from './routes/reports.js';
+import workerRoutes from './routes/workers.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
@@ -76,6 +77,7 @@ app.use('/api/transfers', secured, transferRoutes);
 app.use('/api/cash', secured, cashRoutes);
 app.use('/api/dashboard', secured, dashboardRoutes);
 app.use('/api/reports', secured, reportRoutes);
+app.use('/api/workers', secured, workerRoutes);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Serve the built React app

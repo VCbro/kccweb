@@ -12,7 +12,7 @@ import Stock from './pages/Stock.jsx';
 import Transfers from './pages/Transfers.jsx';
 import Receipts from './pages/Receipts.jsx';
 import Cash from './pages/Cash.jsx';
-import Bills from './pages/Bills.jsx';
+import Workers from './pages/Workers.jsx';
 import Reports from './pages/Reports.jsx';
 import Users from './pages/Users.jsx';
 import Audit from './pages/Audit.jsx';
@@ -33,7 +33,7 @@ export default function App() {
         <Route path="transfers" element={<Transfers />} />
         <Route path="receipts" element={<Receipts />} />
         <Route path="cash" element={<Cash />} />
-        <Route path="bills" element={<Bills />} />
+        <Route path="workers" element={<Workers />} />
         <Route path="reports" element={<Reports />} />
         {can.admin && <Route path="items" element={<Items />} />}
         {can.super && <Route path="users" element={<Users />} />}

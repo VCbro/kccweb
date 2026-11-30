@@ -2,7 +2,8 @@ import { Router } from 'express';
 import ExcelJS from 'exceljs';
 import { many } from '../lib/db.js';
 import { ah, bad } from '../lib/errors.js';
-import { isAdmin, locationScope } from '../lib/auth.js';
+import { isAdmin, locationScope, requireSuper } from '../lib/auth.js';
+import { buildBackup } from '../lib/backup.js';
 import { audit } from '../lib/audit.js';
 
 const r = Router();
@@ -28,27 +29,27 @@ const REPORTS = {
   },
   cash: {
     title: 'Cash / Kharcha Report',
-    columns: [['date', 'Date', 12], ['location', 'Site', 22], ['person', 'Person', 18], ['kind', 'Type', 10], ['category', 'Category', 14],
+    columns: [['date', 'Date', 12], ['location', 'Site', 22], ['person', 'Person', 18], ['kind', 'Type', 10], ['category', 'Category', 14], ['worker', 'Worker (upad)', 18],
       ['description', 'Details', 34], ['bill_no', 'Bill No', 12], ['received', 'Mila (In)', 14], ['spent', 'Kharcha (Out)', 14], ['status', 'Status', 10]],
     async rows(req) {
       const p = []; let w = where(req, p, 'c.location_id', 'c.entry_date');
       if (!isAdmin(req.user)) { p.push(req.user.id); w += ` AND c.person_id=$${p.length}`; }
-      return many(`SELECT c.entry_date AS date, l.name AS location, u.name AS person, c.kind, c.category, c.description, c.bill_no,
+      return many(`SELECT c.entry_date AS date, l.name AS location, u.name AS person, c.kind, c.category, w.name AS worker, c.description, c.bill_no,
         CASE WHEN c.kind='received' THEN c.amount END AS received, CASE WHEN c.kind='expense' THEN c.amount END AS spent, c.status
-        FROM cash_entries c JOIN locations l ON l.id=c.location_id JOIN users u ON u.id=c.person_id
+        FROM cash_entries c JOIN locations l ON l.id=c.location_id JOIN users u ON u.id=c.person_id LEFT JOIN workers w ON w.id=c.worker_id
         WHERE ${w} ORDER BY c.entry_date, c.id`, p);
     },
     totals: ['received', 'spent'],
   },
   receipts: {
-    title: 'Material Received (Bills)',
-    columns: [['date', 'Date', 12], ['location', 'Site/Godown', 22], ['bill_no', 'Bill No', 12], ['supplier', 'Company', 22], ['item', 'Item', 24],
+    title: 'Invoices / Bills',
+    columns: [['date', 'Invoice Date', 12], ['location', 'Site/Godown', 22], ['bill_no', 'Invoice No', 14], ['supplier', 'Company', 22], ['item', 'New stock item', 24],
       ['qty', 'Qty', 10], ['unit', 'Unit', 8], ['rate', 'Rate', 10], ['amount', 'Bill Amount', 14], ['status', 'Status', 10], ['by', 'Entry by', 16]],
     async rows(req) {
       const p = []; const w = where(req, p, 'r.location_id', 'r.receipt_date');
       return many(`SELECT r.receipt_date AS date, l.name AS location, r.bill_no, r.supplier, i.name AS item, ri.qty, i.unit, ri.rate, r.amount, r.status, u.name AS by
-        FROM receipts r JOIN receipt_items ri ON ri.receipt_id=r.id JOIN items i ON i.id=ri.item_id JOIN locations l ON l.id=r.location_id JOIN users u ON u.id=r.created_by
-        WHERE ${w} ORDER BY r.receipt_date, r.id, ri.id`, p);
+        FROM receipts r LEFT JOIN receipt_items ri ON ri.receipt_id=r.id LEFT JOIN items i ON i.id=ri.item_id JOIN locations l ON l.id=r.location_id JOIN users u ON u.id=r.created_by
+        WHERE ${w} ORDER BY r.receipt_date, r.id, ri.id NULLS FIRST`, p);
     },
   },
   transfers: {
@@ -82,6 +83,17 @@ const REPORTS = {
 };
 
 /** JSON (for on-screen table + print/PDF) */
+/** Main Admin: everything in one Excel file, one sheet per godown/site. */
+r.get('/backup.xlsx', requireSuper, ah(async (req, res) => {
+  const wb = await buildBackup();
+  await audit(req, 'backup_downloaded', 'report', null, { sheets: wb.worksheets.length });
+  const stamp = new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.setHeader('Content-Disposition', `attachment; filename="BuildStock-backup-${stamp}.xlsx"`);
+  await wb.xlsx.write(res);
+  res.end();
+}));
+
 r.get('/:kind', ah(async (req, res, next) => {
   if (req.params.kind.endsWith('.xlsx')) return next();
   const rep = REPORTS[req.params.kind];

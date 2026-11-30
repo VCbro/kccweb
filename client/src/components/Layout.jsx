@@ -6,18 +6,18 @@ import { useI18n } from '../lib/i18n.jsx';
 const NAV = [
   { to: '/', key: 'dashboard', icon: '📊', end: true },
   { to: '/locations', key: 'locations', icon: '🏗️' },
-  { to: '/stock', key: 'stock', icon: '📦' },
+  { to: '/stock', key: 'stockReport', icon: '📦' },
+  { to: '/workers', key: 'workers', short: 'workersShort', icon: '👷' },
   { to: '/transfers', key: 'transfers', short: 'transfersShort', icon: '🚚' },
   { to: '/receipts', key: 'receipts', short: 'receiptsShort', icon: '🧾' },
   { to: '/cash', key: 'cash', short: 'cashShort', icon: '💰' },
-  { to: '/bills', key: 'bills', icon: '🖼️' },
   { to: '/items', key: 'items', icon: '🧱', admin: true },
   { to: '/reports', key: 'reports', icon: '📑' },
   { to: '/users', key: 'users', icon: '👥', super: true },
   { to: '/audit', key: 'audit', icon: '🛡️', super: true },
   { to: '/profile', key: 'profile', icon: '👤' },
 ];
-const BOTTOM = ['/', '/transfers', '/receipts', '/cash'];
+const BOTTOM = ['/', '/workers', '/receipts', '/cash'];
 
 export default function Layout() {
   const { user, can, logout } = useAuth();

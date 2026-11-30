@@ -22,12 +22,11 @@ if not exist "node_modules\embedded-postgres" (
   if errorlevel 1 goto fail
 )
 
-if not exist "client\dist\index.html" (
-  echo.
-  echo  [2/2] Website build ho rahi hai...
-  call npm run build
-  if errorlevel 1 goto fail
-)
+echo.
+echo  Website taiyar ho rahi hai (har baar, taaki naye update lag jayein)...
+call npm install --no-audit --no-fund >nul
+call npm run build >nul
+if errorlevel 1 goto fail
 
 echo.
 echo  Browser kuch second mein khulega: http://localhost:4000

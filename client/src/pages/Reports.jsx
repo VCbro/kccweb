@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { qs } from '../lib/api.js';
 import { useFetch } from '../lib/useFetch.js';
 import { useT, useI18n } from '../lib/i18n.jsx';
+import { useAuth } from '../lib/auth.jsx';
 import { qty, money } from '../lib/format.js';
 import { Loading, ErrorBox, PageHead, Empty, Field } from '../components/ui.jsx';
 import LocationSelect from '../components/LocationSelect.jsx';
@@ -9,7 +10,7 @@ import LocationSelect from '../components/LocationSelect.jsx';
 const KINDS = [
   ['stock', '📦 Stock', '📦 स्टॉक'],
   ['cash', '💰 Cash / Expense', '💰 पैसा / खर्चा'],
-  ['receipts', '🧾 Material received (bills)', '🧾 माल आया (बिल)'],
+  ['receipts', '🧾 Invoices / bills', '🧾 इनवॉइस / बिल'],
   ['transfers', '🚚 Challan / transfers', '🚚 चालान'],
   ['movements', '📜 Stock ledger', '📜 स्टॉक इतिहास'],
 ];
@@ -19,6 +20,7 @@ const QTY = new Set(['qty', 'received_qty', 'change', 'balance']);
 export default function Reports() {
   const t = useT();
   const { lang } = useI18n();
+  const { can } = useAuth();
   const [kind, setKind] = useState('stock');
   const [f, setF] = useState({ location_id: '', from: '', to: '' });
   const query = qs(kind === 'stock' ? { location_id: f.location_id } : f);
@@ -33,6 +35,15 @@ export default function Reports() {
         <a className="btn btn-primary" href={`/api/reports/${kind}.xlsx${query}`}>⬇️ {t('download')}</a>
         <button className="btn" onClick={() => window.print()}>🖨️ {t('print')}</button>
       </PageHead>
+      {can.super && (
+        <div className="card card-backup no-print">
+          <div>
+            <h3>💾 {t('backup')}</h3>
+            <p className="tiny muted">{t('backupHint')}</p>
+          </div>
+          <a className="btn btn-primary" href="/api/reports/backup.xlsx">⬇️ {t('download')}</a>
+        </div>
+      )}
       <div className="card no-print">
         <div className="chips">
           {KINDS.map(([k, en, hi]) => <button key={k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{lang === 'hi' ? hi : en}</button>)}
