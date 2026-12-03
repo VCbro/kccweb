@@ -55,11 +55,11 @@ function ReceiptForm({ initial, defaultLocation, onClose, onSaved }) {
         </div>
         <Field label={t('note')}><input value={f.note || ''} onChange={set('note')} maxLength={500} placeholder="e.g. Cement 200 bag, Steel 12mm 1.5 ton" /></Field>
 
-        <div className={`stock-box ${withStock ? 'on' : ''}`}>
+        {can.stock && <div className={`stock-box ${withStock ? 'on' : ''}`}>
           <label className="check"><input type="checkbox" checked={withStock} onChange={(e) => toggleStock(e.target.checked)} /> <b>📦 {t('newStockBought')}</b></label>
           <p className="tiny muted">{t('newStockHint')}</p>
           {withStock && <LinesEditor items={items} lines={f.lines} onChange={(lines) => setF({ ...f, lines })} withRate />}
-        </div>
+        </div>}
 
         <p className="tiny muted">{can.admin ? t('autoApproved') : t('needsApproval')}</p>
         <button className="btn btn-primary btn-block" disabled={busy}>{t('save')}</button>

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getSettings } from '../lib/settings.js';
 import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
@@ -75,7 +76,7 @@ r.get('/me', requireAuth, ah(async (req, res) => {
   if (u.role === 'site_incharge') {
     sites = await many("SELECT id, name, type, status FROM locations WHERE id = ANY($1::int[]) ORDER BY name", [u.siteIds]);
   }
-  res.json({ user: u, sites });
+  res.json({ user: u, sites, settings: await getSettings() });
 }));
 
 r.post('/change-password', requireAuth, ah(async (req, res) => {

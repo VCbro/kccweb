@@ -4,12 +4,12 @@ import { api, setUnauthorizedHandler } from './api.js';
 const Ctx = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [state, setState] = useState({ loading: true, user: null, sites: [] });
+  const [state, setState] = useState({ loading: true, user: null, sites: [], settings: {} });
 
   const refresh = useCallback(async () => {
     try {
       const me = await api.get('/auth/me');
-      setState({ loading: false, user: me.user, sites: me.sites });
+      setState({ loading: false, user: me.user, sites: me.sites, settings: me.settings || {} });
     } catch {
       setState({ loading: false, user: null, sites: [] });
     }
@@ -33,6 +33,7 @@ export function AuthProvider({ children }) {
   const can = {
     admin: u && (u.role === 'admin' || u.role === 'super_admin'),
     super: u?.role === 'super_admin',
+    stock: Boolean(state.settings?.stock), // stock section switched on in Settings
   };
   return <Ctx.Provider value={{ ...state, refresh, login, logout, can }}>{children}</Ctx.Provider>;
 }

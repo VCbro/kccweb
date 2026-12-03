@@ -8,11 +8,11 @@ import { Loading, ErrorBox, PageHead, Empty, Field } from '../components/ui.jsx'
 import LocationSelect from '../components/LocationSelect.jsx';
 
 const KINDS = [
-  ['stock', '📦 Stock', '📦 स्टॉक'],
+  ['stock', '📦 Stock', '📦 स्टॉक', true],
   ['cash', '💰 Cash / Expense', '💰 पैसा / खर्चा'],
   ['receipts', '🧾 Invoices / bills', '🧾 इनवॉइस / बिल'],
-  ['transfers', '🚚 Challan / transfers', '🚚 चालान'],
-  ['movements', '📜 Stock ledger', '📜 स्टॉक इतिहास'],
+  ['transfers', '🚚 Challan / transfers', '🚚 चालान', true],
+  ['movements', '📜 Stock ledger', '📜 स्टॉक इतिहास', true],
 ];
 const MONEY = new Set(['received', 'spent', 'amount', 'rate']);
 const QTY = new Set(['qty', 'received_qty', 'change', 'balance']);
@@ -21,7 +21,7 @@ export default function Reports() {
   const t = useT();
   const { lang } = useI18n();
   const { can } = useAuth();
-  const [kind, setKind] = useState('stock');
+  const [kind, setKind] = useState(can.stock ? 'stock' : 'cash');
   const [f, setF] = useState({ location_id: '', from: '', to: '' });
   const query = qs(kind === 'stock' ? { location_id: f.location_id } : f);
   const { data, error, loading } = useFetch(`/reports/${kind}${query}`);
@@ -46,7 +46,7 @@ export default function Reports() {
       )}
       <div className="card no-print">
         <div className="chips">
-          {KINDS.map(([k, en, hi]) => <button key={k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{lang === 'hi' ? hi : en}</button>)}
+          {KINDS.filter((k) => can.stock || !k[3]).map(([k, en, hi]) => <button key={k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{lang === 'hi' ? hi : en}</button>)}
         </div>
         <div className="filters">
           <Field label={t('location')}>{locations && <LocationSelect locations={locations} value={f.location_id} onChange={(v) => setF({ ...f, location_id: v })} required={false} allowAll />}</Field>

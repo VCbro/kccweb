@@ -6,15 +6,16 @@ import { useI18n } from '../lib/i18n.jsx';
 const NAV = [
   { to: '/', key: 'dashboard', icon: '📊', end: true },
   { to: '/locations', key: 'locations', icon: '🏗️' },
-  { to: '/stock', key: 'stockReport', icon: '📦' },
+  { to: '/stock', key: 'stockReport', icon: '📦', stock: true },
   { to: '/workers', key: 'workers', short: 'workersShort', icon: '👷' },
-  { to: '/transfers', key: 'transfers', short: 'transfersShort', icon: '🚚' },
+  { to: '/transfers', key: 'transfers', short: 'transfersShort', icon: '🚚', stock: true },
   { to: '/receipts', key: 'receipts', short: 'receiptsShort', icon: '🧾' },
   { to: '/cash', key: 'cash', short: 'cashShort', icon: '💰' },
-  { to: '/items', key: 'items', icon: '🧱', admin: true },
+  { to: '/items', key: 'items', icon: '🧱', admin: true, stock: true },
   { to: '/reports', key: 'reports', icon: '📑' },
   { to: '/users', key: 'users', icon: '👥', super: true },
   { to: '/audit', key: 'audit', icon: '🛡️', super: true },
+  { to: '/settings', key: 'settings', icon: '⚙️', super: true },
   { to: '/profile', key: 'profile', icon: '👤' },
 ];
 const BOTTOM = ['/', '/workers', '/receipts', '/cash'];
@@ -26,7 +27,7 @@ export default function Layout() {
   const loc = useLocation();
   useEffect(() => setOpen(false), [loc.pathname]);
 
-  const nav = NAV.filter((n) => (!n.admin || can.admin) && (!n.super || can.super));
+  const nav = NAV.filter((n) => (!n.admin || can.admin) && (!n.super || can.super) && (!n.stock || can.stock));
 
   return (
     <div className="shell">

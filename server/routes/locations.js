@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getSettings } from '../lib/settings.js';
 import { z } from 'zod';
 import { many, one, q, tx } from '../lib/db.js';
 import { ah, parse, bad, notFound } from '../lib/errors.js';
@@ -84,7 +85,7 @@ r.post('/:id/status', requireAdmin, ah(async (req, res) => {
   if (status === 'closed') {
     if (!isAdmin(req.user) || req.user.role !== 'super_admin') throw bad('Site sirf Main Admin band kar sakta hai / Only super admin can close');
     const left = await one('SELECT count(*)::int n FROM stock WHERE location_id=$1 AND qty>0', [id]);
-    if (left.n > 0) throw bad(`Site par abhi ${left.n} item ka stock bacha hai. Pehle wapas bhejein / Return remaining stock first`);
+    if (left.n > 0 && (await getSettings()).stock) throw bad(`Site par abhi ${left.n} item ka stock bacha hai. Pehle wapas bhejein / Return remaining stock first`);
     const pending = await one("SELECT count(*)::int n FROM transfers WHERE (to_location_id=$1 OR from_location_id=$1) AND status='in_transit'", [id]);
     if (pending.n > 0) throw bad('Rasta mein maal hai (in transit). Pehle receive karwayein / Transfers still in transit');
   }

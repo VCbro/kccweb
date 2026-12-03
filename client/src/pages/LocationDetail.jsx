@@ -84,7 +84,7 @@ export default function LocationDetail() {
   const { can, user } = useAuth();
   const { data: loc, error, loading, reload } = useFetch('/locations/' + id);
   const { data: items } = useFetch('/items');
-  const [tab, setTab] = useState('stock');
+  const [tab, setTab] = useState(useAuth().can.stock ? 'stock' : 'closing');
   const [modal, setModal] = useState(null);
   const ledger = useFetch(tab === 'ledger' ? '/stock/movements' + qs({ location_id: id, limit: 300 }) : null);
   const usages = useFetch(tab === 'usage' ? '/stock/usages' + qs({ location_id: id }) : null);
@@ -113,10 +113,10 @@ export default function LocationDetail() {
       <PageHead title={`${isSite ? '🏗️' : '🏬'} ${loc.name}`} sub={[t(loc.type), loc.address, loc.start_date && date(loc.start_date)].filter(Boolean).join(' · ')}>
         <Badge status={loc.status} />
         {open && <Link className="btn btn-primary" to={`/receipts?new=1&location=${loc.id}`}>{t('newReceipt')}</Link>}
-        {open && <Link className="btn" to="/transfers?new=1" state={{ from: loc.id }}>{t('newTransfer')}</Link>}
-        {open && isSite && <button className="btn" onClick={() => setModal('usage')}>{t('addUsage')}</button>}
+        {open && can.stock && <Link className="btn" to="/transfers?new=1" state={{ from: loc.id }}>{t('newTransfer')}</Link>}
+        {open && isSite && can.stock && <button className="btn" onClick={() => setModal('usage')}>{t('addUsage')}</button>}
         {isSite && <Link className="btn" to={`/workers?location=${loc.id}`}>👷 {t('workersShort')}</Link>}
-        {open && can.admin && <button className="btn" onClick={() => setModal('add')}>{t('addStock')}</button>}
+        {open && can.admin && can.stock && <button className="btn" onClick={() => setModal('add')}>{t('addStock')}</button>}
         {can.admin && <button className="btn btn-ghost" onClick={() => setModal('edit')}>{t('edit')}</button>}
       </PageHead>
 
@@ -133,9 +133,9 @@ export default function LocationDetail() {
       )}
 
       <div className="tabs">
-        {['stock', 'ledger', ...(isSite ? ['usage'] : []), ...(isSite ? ['closing'] : [])].map((k) => (
+        {[...(can.stock ? ['stock', 'ledger'] : []), ...(isSite && can.stock ? ['usage'] : []), ...(isSite ? ['closing'] : [])].map((k) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
-            {{ stock: t('stockAtSite'), ledger: t('ledger'), usage: t('usage'), closing: t('returnList') }[k]}
+            {{ stock: t('stockAtSite'), ledger: t('ledger'), usage: t('usage'), closing: can.stock ? t('returnList') : t('siteStatus') }[k]}
           </button>
         ))}
       </div>
@@ -210,7 +210,7 @@ export default function LocationDetail() {
 
       {tab === 'closing' && (
         <div className="card">
-          <p className="muted">{lang === 'hi'
+          {can.stock && <><p className="muted">{lang === 'hi'
             ? 'साइट बंद होने पर यह सारा माल गोडाउन वापस आना चाहिए। "वापस आने वाला" माल (शटरिंग, औज़ार, पंखे, गद्दे…) नीचे है।'
             : 'When the site finishes, this stock must come back to a godown. Returnable material (shuttering, tools, fans, mattresses…) is listed below.'}</p>
           <table className="table">
@@ -223,11 +223,11 @@ export default function LocationDetail() {
               ))}
             </tbody>
           </table>
-          {!loc.stock.length && <Empty>✅ {lang === 'hi' ? 'साइट पर कोई स्टॉक नहीं बचा' : 'No stock left at site'}</Empty>}
+          {!loc.stock.length && <Empty>✅ {lang === 'hi' ? 'साइट पर कोई स्टॉक नहीं बचा' : 'No stock left at site'}</Empty>}</>}
           <div className="row gap wrap">
-            {loc.stock.length > 0 && open && <button className="btn btn-primary" onClick={returnAll}>🚚 {t('returnAll')} ({returnable.length}/{loc.stock.length})</button>}
+            {can.stock && loc.stock.length > 0 && open && <button className="btn btn-primary" onClick={returnAll}>🚚 {t('returnAll')} ({returnable.length}/{loc.stock.length})</button>}
             {can.admin && loc.status === 'active' && <button className="btn" onClick={() => setStatus('closing')}>{t('markClosing')}</button>}
-            {can.super && loc.status !== 'closed' && <button className="btn btn-danger" onClick={() => setStatus('closed')} disabled={loc.stock.length > 0}>{t('closeSite')}</button>}
+            {can.super && loc.status !== 'closed' && <button className="btn btn-danger" onClick={() => setStatus('closed')} disabled={can.stock && loc.stock.length > 0}>{t('closeSite')}</button>}
             {can.super && loc.status !== 'active' && <button className="btn btn-ghost" onClick={() => setStatus('active')}>{t('reopen')}</button>}
           </div>
           {user.role === 'site_incharge' && <p className="tiny muted">{t('closeSite')}: {t('super_admin')}</p>}

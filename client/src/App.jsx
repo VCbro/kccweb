@@ -17,6 +17,7 @@ import Reports from './pages/Reports.jsx';
 import Users from './pages/Users.jsx';
 import Audit from './pages/Audit.jsx';
 import Profile from './pages/Profile.jsx';
+import Settings from './pages/Settings.jsx';
 
 export default function App() {
   const { loading, user, can } = useAuth();
@@ -29,15 +30,16 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="locations" element={<Locations />} />
         <Route path="locations/:id" element={<LocationDetail />} />
-        <Route path="stock" element={<Stock />} />
-        <Route path="transfers" element={<Transfers />} />
+        {can.stock && <Route path="stock" element={<Stock />} />}
+        {can.stock && <Route path="transfers" element={<Transfers />} />}
         <Route path="receipts" element={<Receipts />} />
         <Route path="cash" element={<Cash />} />
         <Route path="workers" element={<Workers />} />
         <Route path="reports" element={<Reports />} />
-        {can.admin && <Route path="items" element={<Items />} />}
+        {can.admin && can.stock && <Route path="items" element={<Items />} />}
         {can.super && <Route path="users" element={<Users />} />}
         {can.super && <Route path="audit" element={<Audit />} />}
+        {can.super && <Route path="settings" element={<Settings />} />}
         <Route path="profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

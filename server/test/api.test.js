@@ -206,6 +206,18 @@ test('transfer with a hand-typed item is not deducted from source', async () => 
   ctx.gasItem = st.item_id;
 });
 
+test('settings: stock section hidden by default, only main admin can switch', async () => {
+  await owner.put('/settings', { stock: false }); // fresh DB starts hidden; reset for reruns
+  assert.equal((await inch.get('/auth/me')).data.settings.stock, false);
+  assert.equal((await admin.put('/settings', { stock: true })).status, 403);
+  assert.equal((await inch.put('/settings', { stock: true })).status, 403);
+  assert.equal((await owner.put('/settings', { nope: 1 })).status, 400);
+  const s = await owner.put('/settings', { stock: true });
+  assert.equal(s.status, 200);
+  assert.equal(s.data.stock, true);
+  assert.equal((await inch.get('/auth/me')).data.settings.stock, true);
+});
+
 test('site close requires zero stock; return to godown', async () => {
   assert.equal((await owner.post(`/locations/${ctx.site1}/status`, { status: 'closed' })).status, 400);
   const sig = await upload(inch, ctx.site1);

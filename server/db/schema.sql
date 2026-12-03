@@ -218,3 +218,11 @@ ALTER TABLE transfer_items ADD COLUMN IF NOT EXISTS from_tracked BOOLEAN NOT NUL
 DELETE FROM site_assignments a USING site_assignments b
   WHERE a.location_id = b.location_id AND a.user_id > b.user_id;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_one_supervisor_per_site ON site_assignments(location_id);
+
+-- v3: on/off switches for whole sections (e.g. stock system), set by Main Admin
+CREATE TABLE IF NOT EXISTS app_settings (
+  key TEXT PRIMARY KEY,
+  value JSONB NOT NULL,
+  updated_by INT REFERENCES users(id),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
