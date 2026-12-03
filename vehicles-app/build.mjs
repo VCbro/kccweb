@@ -70,7 +70,8 @@ fs.writeFileSync(path.join(outDir, 'PEHLE PADHEIN - Read Me.txt'), [
 
 // 4. Zip for download
 const zip = path.join(dist, 'KCC-Vehicles-Windows.zip');
-execFileSync('zip', ['-qr9', zip, 'KCC-Vehicles'], { cwd: dist });
+if (process.platform === 'win32') execFileSync('tar', ['-a', '-c', '-f', zip, 'KCC-Vehicles'], { cwd: dist }); // Windows 10/11 built-in tar makes .zip
+else execFileSync('zip', ['-qr9', zip, 'KCC-Vehicles'], { cwd: dist });
 console.log('zip ok', (fs.statSync(zip).size / 1e6).toFixed(1), 'MB');
 
 // 5. Optional Linux build of the very same blob, to test here
