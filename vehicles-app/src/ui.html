@@ -1,80 +1,101 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KCC Vehicles</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23d9480f'/><text x='50' y='70' font-size='60' text-anchor='middle'>🚜</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23e8590c'/><rect x='12' y='30' width='30' height='12' rx='3' fill='%23fff'/><rect x='18' y='18' width='14' height='13' rx='2' fill='%23fff'/><path d='M38 32 L48 18 L56 30' stroke='%23ffd8c2' stroke-width='5' fill='none' stroke-linecap='round'/><circle cx='20' cy='47' r='6' fill='%23263238'/><circle cx='36' cy='47' r='6' fill='%23263238'/></svg>">
 <style>
 :root {
-  --bg: #f6f4f1; --surface: #fff; --surface-2: #f1ede7; --border: #e4ded5; --text: #1f2328; --muted: #6b665f;
-  --accent: #d9480f; --accent-soft: #fff0e6; --ok: #2b8a3e; --ok-soft: #e6f4ea; --bad: #c92a2a; --bad-soft: #fdecec;
-  --warn: #b35c00; --warn-soft: #fff4dc; --info: #1864ab; --info-soft: #e7f1fb; --radius: 12px;
-  --shadow: 0 1px 2px rgba(30,25,20,.06), 0 4px 14px rgba(30,25,20,.05);
+  --accent: #e8590c; --accent-2: #ff922b; --accent-soft: #fff1e6; --accent-ink: #fff;
+  --bg: #f5f3ef; --surface: #ffffff; --surface-2: #f3efe9; --border: #e7e1d8; --text: #1f2328; --muted: #6f6a63;
+  --side: #1f1c1a; --side-2: #2c2825; --side-text: #d9d3c9;
+  --ok: #2b8a3e; --ok-soft: #e7f5ea; --bad: #c92a2a; --bad-soft: #fdecec; --warn: #b35c00; --warn-soft: #fff4dc; --info: #1864ab; --info-soft: #e7f1fb;
+  --radius: 18px; --shadow: 0 1px 2px rgba(30,25,20,.05), 0 8px 24px rgba(30,25,20,.06);
+}
+body.dark {
+  --bg: #15171a; --surface: #1e2125; --surface-2: #272b30; --border: #33383e; --text: #eceff1; --muted: #9aa3ab;
+  --side: #0f1113; --side-2: #1d2024; --accent-soft: #2f241c;
+  --ok-soft: #173322; --bad-soft: #3a1d1d; --warn-soft: #3a2c12; --info-soft: #14283b; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { font: 15px/1.45 "Segoe UI", system-ui, -apple-system, "Noto Sans", "Nirmala UI", sans-serif; color: var(--text); background: var(--bg); }
+body { font: 15px/1.45 "Segoe UI", system-ui, -apple-system, "Noto Sans", "Nirmala UI", sans-serif; color: var(--text); background: var(--bg);
+  -webkit-user-select: none; user-select: none; }
+input, textarea, select { -webkit-user-select: text; user-select: text; }
+img, svg { -webkit-user-drag: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
-.shell { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-aside { background: #23201d; color: #f1ede7; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
-.brand { padding: 18px 18px 14px; font-weight: 800; font-size: 18px; display: flex; gap: 10px; align-items: center; }
-.brand b { background: var(--accent); border-radius: 10px; width: 36px; height: 36px; display: grid; place-items: center; font-size: 20px; }
-nav { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; flex: 1; }
-nav button { all: unset; cursor: pointer; padding: 11px 12px; border-radius: 10px; display: flex; gap: 10px; align-items: center; font-weight: 600; color: #d8d2c8; }
-nav button:hover { background: #34302b; color: #fff; }
-nav button.on { background: var(--accent); color: #fff; }
-nav .count { margin-left: auto; font-size: 12px; background: #ffffff22; padding: 1px 8px; border-radius: 99px; }
-.aside-foot { padding: 12px; display: grid; gap: 8px; border-top: 1px solid #ffffff1a; }
-.lang { display: flex; background: #34302b; border-radius: 10px; padding: 3px; }
-.lang button { flex: 1; border: 0; background: none; color: #d8d2c8; padding: 6px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+.shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+aside { background: var(--side); color: var(--side-text); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+.brand { padding: 18px 16px 14px; display: flex; gap: 10px; align-items: center; }
+.brand .logo { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-radius: 14px; width: 42px; height: 42px; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.25); flex: none; }
+.brand .logo svg { width: 34px; height: 34px; }
+.brand b { display: block; font-size: 17px; color: #fff; line-height: 1.15; }
+.brand small { color: #a39b90; font-size: 12px; }
+nav { display: flex; flex-direction: column; gap: 3px; padding: 6px 10px; flex: 1; overflow: auto; }
+nav button { all: unset; cursor: pointer; padding: 11px 12px; border-radius: 12px; display: flex; gap: 10px; align-items: center; font-weight: 600; transition: background .15s, transform .15s; }
+nav button:hover { background: var(--side-2); color: #fff; transform: translateX(2px); }
+nav button.on { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+nav .count { margin-left: auto; font-size: 12px; background: #ffffff26; padding: 1px 9px; border-radius: 99px; }
+.aside-foot { padding: 12px; display: grid; gap: 8px; border-top: 1px solid #ffffff14; }
+.lang { display: flex; background: var(--side-2); border-radius: 12px; padding: 3px; }
+.lang button { flex: 1; border: 0; background: none; color: var(--side-text); padding: 6px; border-radius: 9px; cursor: pointer; font-weight: 700; }
 .lang button.on { background: #fff; color: #23201d; }
-.saved { font-size: 12px; color: #a9a196; text-align: center; }
-main { padding: 22px 26px 60px; min-width: 0; }
-h1 { margin: 0; font-size: 24px; }
+.side-btn { border: 1px solid #ffffff22; background: var(--side-2); color: #fff; border-radius: 12px; padding: 9px; font-weight: 600; cursor: pointer; }
+.side-btn:hover { background: #ffffff1a; }
+.side-btn.unlocked { background: var(--ok); border-color: var(--ok); }
+.saved { font-size: 12px; color: #8f877c; text-align: center; }
+main { padding: 24px 28px 60px; min-width: 0; }
+h1 { margin: 0; font-size: 25px; letter-spacing: -.01em; }
 h2 { margin: 0 0 12px; font-size: 17px; }
-.head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
 .head .sp { flex: 1; }
-.btn { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 9px 14px; font-weight: 600; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
-.btn:hover { border-color: #cfc6b9; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 9px 15px; font-weight: 600; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; transition: transform .12s, box-shadow .12s; }
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn:active { transform: scale(.97); }
+a.btn { text-decoration: none; color: var(--text); }
+body.dark .ico { background: #eef1f3; border-radius: 10px; padding: 2px; }
+.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: var(--accent-ink); }
 .btn.danger { color: var(--bad); }
-.btn.sm { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
-.btn.big { padding: 13px 18px; font-size: 16px; }
-.btn:disabled { opacity: .5; cursor: default; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); cursor: pointer; text-align: left; }
-.stat .v { font-size: 30px; font-weight: 800; line-height: 1.1; }
+.btn.sm { padding: 5px 10px; font-size: 13px; border-radius: 10px; }
+.btn.big { padding: 12px 18px; font-size: 15px; }
+.btn:disabled { opacity: .5; cursor: default; transform: none; box-shadow: none; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 18px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); cursor: pointer; text-align: left; color: var(--text); transition: transform .15s; }
+.stat:hover { transform: translateY(-2px); }
+.stat .v { font-size: 32px; font-weight: 800; line-height: 1.1; }
 .stat .l { color: var(--muted); font-size: 13px; font-weight: 600; }
-.stat.big { background: var(--accent); border-color: var(--accent); color: #fff; }
-.stat.big .l { color: #ffe3d3; }
+.stat.big { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: #fff; }
+.stat.big .l { color: #ffffffd0; }
 .stat.warn .v { color: var(--warn); }
 .stat.bad .v { color: var(--bad); }
-.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
-.type-tile { border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 12px; cursor: pointer; text-align: center; }
-.type-tile:hover { border-color: var(--accent); }
-.type-tile .ico { font-size: 28px; }
+.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
+.type-tile { border: 1px solid var(--border); background: var(--surface-2); border-radius: 16px; padding: 12px 8px; cursor: pointer; text-align: center; color: var(--text); transition: transform .15s, border-color .15s; }
+.type-tile:hover { border-color: var(--accent); transform: translateY(-3px) scale(1.02); }
 .type-tile .n { font-size: 24px; font-weight: 800; }
 .type-tile .t { font-size: 13px; color: var(--muted); font-weight: 600; }
-.places { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-.place { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface); }
-.place-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; }
+.ico { display: inline-grid; place-items: center; vertical-align: middle; flex: none; }
+.ico svg { display: block; }
+.places { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.place { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: var(--surface); }
+.place-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: pointer; }
 .place-h b { font-size: 16px; }
-.place-h .n { margin-left: auto; background: var(--accent-soft); color: var(--accent); font-weight: 800; border-radius: 99px; padding: 2px 10px; }
+.place-h .n { margin-left: auto; background: var(--accent-soft); color: var(--accent); font-weight: 800; border-radius: 99px; padding: 2px 11px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1px solid var(--border); background: var(--surface-2); border-radius: 99px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+.chip { border: 1px solid var(--border); background: var(--surface-2); border-radius: 99px; padding: 3px 10px 3px 4px; font-size: 13px; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
 .chip:hover { border-color: var(--accent); }
 .chip.repair { background: var(--warn-soft); border-color: #f1c27d; }
-.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.filters input, .filters select { padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.filters input, .filters select { padding: 9px 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .filters .search { flex: 1; min-width: 200px; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: var(--surface-2); position: sticky; top: 0; }
-tr:hover td { background: #fffaf5; }
+tr:hover td { background: color-mix(in srgb, var(--accent) 4%, transparent); }
 td .sub { display: block; font-size: 12px; color: var(--muted); }
+.tcell { display: flex; gap: 8px; align-items: center; }
 .num { text-align: right; }
 .badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; }
 .b-working { background: var(--ok-soft); color: var(--ok); }
@@ -86,38 +107,52 @@ td .sub { display: block; font-size: 12px; color: var(--muted); }
 .tiny { font-size: 12px; }
 .empty { text-align: center; color: var(--muted); padding: 30px; }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
-.banner { background: var(--warn-soft); border: 1px solid #f1c27d; color: #6b3a00; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; display: flex; gap: 10px; align-items: center; }
-.banner.bad { background: var(--bad-soft); border-color: #f3b0b0; color: var(--bad); }
-.modal-bg { position: fixed; inset: 0; background: rgba(20,16,12,.45); display: grid; place-items: center; padding: 16px; z-index: 50; }
-.modal { background: var(--surface); border-radius: 16px; width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
-.modal-h { display: flex; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); }
-.modal-h h2 { margin: 0; flex: 1; }
-.modal-b { padding: 16px 18px; }
-.modal-f { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--surface); }
-.x { border: 0; background: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+.banner { background: var(--warn-soft); border: 1px solid #f1c27d; border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; display: flex; gap: 10px; align-items: center; }
+.viewbar { background: var(--surface); border: 1px dashed var(--border); border-radius: 14px; padding: 8px 14px; margin-bottom: 14px; display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 13px; }
+.modal-bg { position: fixed; inset: 0; background: rgba(15,12,10,.5); display: grid; place-items: center; padding: 16px; z-index: 50; animation: fade .15s; }
+.modal { background: var(--surface); border-radius: 22px; width: min(660px, 100%); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 24px 70px rgba(0,0,0,.3); animation: pop .22s cubic-bezier(.2,1.4,.4,1); }
+@keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade { from { opacity: 0; } }
+.modal-h { display: flex; align-items: center; gap: 8px; padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.modal-h h2 { margin: 0; flex: 1; display: flex; gap: 8px; align-items: center; }
+.modal-b { padding: 18px 20px; }
+.modal-f { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--surface); }
+.x { border: 0; background: none; font-size: 24px; cursor: pointer; color: var(--muted); }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .grid .full { grid-column: 1 / -1; }
 label.f { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
-label.f input, label.f select, label.f textarea { padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); font-weight: 400; font-size: 15px; }
-label.f input:focus, label.f select:focus, label.f textarea:focus, .filters input:focus, .filters select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+label.f input, label.f select, label.f textarea { padding: 10px 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 400; font-size: 15px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .seg { display: flex; gap: 6px; flex-wrap: wrap; }
-.seg button { border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-weight: 600; }
-.seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-.pick { max-height: 220px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; padding: 6px; display: grid; gap: 2px; }
-.pick label { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; cursor: pointer; font-weight: 500; color: var(--text); }
+.seg button { border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 5px 10px 5px 5px; cursor: pointer; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; color: var(--text); }
+.seg button.on { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.pick { max-height: 240px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; padding: 6px; display: grid; gap: 2px; }
+.pick label { display: flex; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 10px; cursor: pointer; font-weight: 500; color: var(--text); }
 .pick label:hover { background: var(--surface-2); }
-.icons { display: flex; flex-wrap: wrap; gap: 4px; }
-.icons button { border: 1px solid var(--border); background: #fff; border-radius: 8px; font-size: 20px; width: 40px; height: 40px; cursor: pointer; }
-.icons button.on { border-color: var(--accent); background: var(--accent-soft); }
-.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #23201d; color: #fff; padding: 10px 18px; border-radius: 10px; z-index: 99; box-shadow: var(--shadow); max-width: 90vw; }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.icon-grid button { border: 1px solid var(--border); background: var(--surface-2); border-radius: 14px; padding: 8px 4px; cursor: pointer; display: grid; justify-items: center; gap: 2px; font-size: 11px; color: var(--muted); line-height: 1.2; }
+.icon-grid button.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); color: var(--text); }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.swatches button { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--border); cursor: pointer; }
+.swatches button.on { box-shadow: 0 0 0 3px var(--text); }
+.toggle { display: flex; align-items: center; gap: 10px; padding: 8px 0; cursor: pointer; font-weight: 600; }
+.toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+.toasts { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 99; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { background: #23201d; color: #fff; padding: 11px 20px; border-radius: 14px; box-shadow: var(--shadow); max-width: 90vw; animation: pop .2s; }
 .toast.err { background: var(--bad); }
-.kv { display: grid; grid-template-columns: 140px 1fr; gap: 6px 12px; }
-.kv span:nth-child(odd) { color: var(--muted); }
+.kv { display: grid; grid-template-columns: 150px 1fr; gap: 7px 12px; }
+.kv > span:nth-child(odd) { color: var(--muted); }
 .timeline { list-style: none; padding: 0; margin: 0; }
 .timeline li { padding: 8px 0 8px 18px; border-left: 2px solid var(--border); position: relative; }
 .timeline li::before { content: ''; position: absolute; left: -6px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .closed { position: fixed; inset: 0; background: var(--bg); display: grid; place-items: center; text-align: center; z-index: 100; padding: 20px; }
 .closed div { font-size: 18px; }
+.lock-ico { font-size: 44px; text-align: center; }
+/* view-only mode: editing controls are hidden */
+body.locked .adm, body.locked [data-new-vehicle], body.locked [data-move], body.locked [data-move-one], body.locked [data-move-selected],
+body.locked [data-edit], body.locked [data-undo], body.locked [data-pedit], body.locked [data-ptoggle], body.locked [data-pdel],
+body.locked [data-tedit], body.locked [data-tdel], body.locked [data-restore], body.locked input[data-sel], body.locked #selAll { display: none !important; }
+body:not(.locked) .viewonly { display: none !important; }
 @media (max-width: 760px) {
   .shell { grid-template-columns: 1fr; }
   aside { position: static; height: auto; }
@@ -126,17 +161,18 @@ label.f input:focus, label.f select:focus, label.f textarea:focus, .filters inpu
   main { padding: 14px; }
   .grid { grid-template-columns: 1fr; }
 }
-@media print { aside, .head .btn, .filters, .row-actions { display: none !important; } .shell { display: block; } }
+@media print { aside, .head .btn, .filters, .row-actions, .viewbar, .banner { display: none !important; } .shell { display: block; } .card { box-shadow: none; } }
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="shell">
   <aside>
-    <div class="brand"><b>🚜</b><span>KCC Vehicles</span></div>
+    <div class="brand"><div class="logo" id="logo"></div><div><b id="appName">KCC Vehicles</b><small id="company"></small></div></div>
     <nav id="nav"></nav>
     <div class="aside-foot">
       <div class="lang"><button data-lang="hi">हिंदी</button><button data-lang="en">English</button></div>
-      <button class="btn" id="quitBtn" style="justify-content:center;color:#23201d">⏻ <span data-t="quit"></span></button>
+      <button class="side-btn" id="lockBtn"></button>
+      <button class="side-btn" id="quitBtn"></button>
       <div class="saved" id="saved"></div>
     </div>
   </aside>
@@ -145,11 +181,12 @@ label.f input:focus, label.f select:focus, label.f textarea:focus, .filters inpu
 <div id="modal"></div>
 <script>
 'use strict';
+/*__ICONS__*/
 /* ---------------- language ---------------- */
 const T = {
   dashboard: ['Dashboard', 'डैशबोर्ड'], vehicles: ['Vehicles', 'गाड़ियाँ'], moves: ['In / Out history', 'आना-जाना'],
-  places: ['Sites & places', 'साइट / जगह'], types: ['Vehicle types', 'गाड़ी के प्रकार'], backup: ['Backup & Excel', 'बैकअप व Excel'],
-  quit: ['Close app (save)', 'बंद करें (सेव)'], total: ['Total vehicles', 'कुल गाड़ियाँ'], atSites: ['At sites', 'साइट पर'],
+  places: ['Sites & places', 'साइट / जगह'], types: ['Vehicle types', 'गाड़ी के प्रकार'], backup: ['Backup & Excel', 'बैकअप व Excel'], settings: ['Settings', 'सेटिंग'],
+  quit: ['⏻ Close app (save)', '⏻ बंद करें (सेव)'], total: ['Total vehicles', 'कुल गाड़ियाँ'], atSites: ['At sites', 'साइट पर'],
   working: ['Working', 'चालू'], idle: ['Idle', 'खड़ी'], repair: ['Repair', 'रिपेयर'], off: ['Sold / off', 'बंद / बेची'],
   papers: ['Papers due', 'पेपर ड्यू'], byType: ['Type-wise', 'प्रकार अनुसार'], where: ['Where is what', 'कहाँ क्या है'],
   addVehicle: ['Add vehicle', 'नई गाड़ी'], send: ['Send / Move', 'भेजो'], sendSelected: ['Move selected', 'चुनी हुई भेजो'],
@@ -165,15 +202,33 @@ const T = {
   active: ['Active', 'चालू'], inactive: ['Closed', 'बंद'], vehiclesNow: ['Vehicles now', 'अभी गाड़ियाँ'], newType: ['Add type', 'नया प्रकार'], icon: ['Icon', 'आइकन'],
   dataFolder: ['Data folder', 'डेटा फ़ोल्डर'], excelFile: ['Excel file', 'Excel फ़ाइल'], openExcel: ['Open Excel', 'Excel खोलें'], openFolder: ['Open folder', 'फ़ोल्डर खोलें'],
   backupNow: ['Backup now', 'अभी बैकअप लें'], restore: ['Restore', 'वापस लाएँ'], backups: ['Backups (auto on every start & close)', 'बैकअप (हर बार खोलने व बंद करने पर अपने आप)'],
-  restoreSure: ['Restore this backup? Current data is backed up first.', 'ये बैकअप वापस लाएँ? अभी का डेटा पहले बैकअप हो जाएगा।'],
+  restoreSure: ['Bring back this backup? Today\'s data is backed up first, so nothing is lost.', 'ये बैकअप वापस लाएँ? अभी का डेटा पहले बैकअप हो जाएगा, कुछ नहीं खोएगा।'],
   excelLocked: ['Vehicles.xlsx is open in Excel, so it could not be updated. Your data is safe. Close Excel — it will update by itself.', 'Vehicles.xlsx Excel में खुली है, इसलिए अपडेट नहीं हुई। डेटा सुरक्षित है। Excel बंद करें — अपने आप अपडेट हो जाएगी।'],
   savedAt: ['Saved', 'सेव हुआ'], saved: ['Saved ✓', 'सेव हो गया ✓'], closedMsg: ['App closed. Everything is saved in Excel.', 'ऐप बंद हो गया। सब कुछ Excel में सेव है।'],
   reopen: ['Open KCC-Vehicles.exe again to continue.', 'फिर से चलाने के लिए KCC-Vehicles.exe खोलें।'],
   alerts: ['Papers expiring (30 days)', 'पेपर खत्म होने वाले (30 दिन)'], expired: ['Expired', 'खत्म'], soon: ['Soon', 'जल्द'],
   undo: ['Undo', 'वापस लें'], vehicle: ['Vehicle', 'गाड़ी'], newVehicleWhere: ['Where is it now', 'अभी कहाँ है'], select: ['— select —', '— चुनें —'],
-  editVehicle: ['Edit vehicle', 'गाड़ी बदलें'], print: ['Print', 'प्रिंट'], count: ['Vehicles', 'गाड़ियाँ'], all: ['All', 'सभी'],
+  editVehicle: ['Edit vehicle', 'गाड़ी बदलें'], print: ['Print', 'प्रिंट'], count: ['Vehicles', 'गाड़ियाँ'],
   delVehicleSure: ['Delete this vehicle and its history? (If sold, better set status "Sold / off")', 'ये गाड़ी और उसका इतिहास हटाएँ? (बेची है तो स्थिति "बंद / बेची" करना बेहतर)'],
   showOff: ['Show sold / off', 'बंद / बेची भी दिखाएँ'], moved: ['Moved ✓', 'भेज दी ✓'], notPlaced: ['Not placed', 'जगह नहीं'],
+  lockedBtn: ['🔒 Edit / Settings', '🔒 बदलाव / सेटिंग'], unlockedBtn: ['🔓 Editing on — Lock', '🔓 बदलाव चालू — लॉक करें'],
+  viewOnly: ['View only. To add or change anything, unlock with the password.', 'सिर्फ़ देखने के लिए। कुछ जोड़ने / बदलने के लिए पासवर्ड से अनलॉक करें।'],
+  unlock: ['Unlock', 'अनलॉक'], password: ['Password', 'पासवर्ड'], password2: ['Password again', 'पासवर्ड दोबारा'],
+  setPassTitle: ['Create the owner password', 'मालिक का पासवर्ड बनाएँ'],
+  setPassHint: ['Only someone with this password can add, change, delete, restore backups or open Settings. Others can only look. Write it down safely.', 'इस पासवर्ड वाला ही जोड़, बदल, हटा, बैकअप वापस ला और सेटिंग खोल सकेगा। बाकी लोग सिर्फ़ देख सकेंगे। इसे सुरक्षित लिख कर रखें।'],
+  passMismatch: ['Passwords do not match', 'दोनों पासवर्ड एक जैसे नहीं'], wrongPass: ['Wrong password', 'गलत पासवर्ड'],
+  lockedNow: ['Locked. Enter password to edit.', 'लॉक हो गया। बदलाव के लिए पासवर्ड डालें।'],
+  appNameL: ['App name', 'ऐप का नाम'], companyL: ['Company name (small line under app name)', 'कंपनी का नाम (नाम के नीचे छोटी लाइन)'],
+  themeL: ['Colour', 'रंग'], darkL: ['Dark mode', 'डार्क मोड'], autoLockL: ['Auto lock after (idle minutes)', 'इतने मिनट खाली रहने पर अपने आप लॉक'],
+  sectionsL: ['Sections shown to viewers (without password)', 'बिना पासवर्ड वालों को कौन से सेक्शन दिखें'],
+  excelViewerL: ['Viewers can open the Excel / folder', 'बिना पासवर्ड वाले Excel / फ़ोल्डर खोल सकें'],
+  changePass: ['Change password', 'पासवर्ड बदलें'], newPass: ['New password', 'नया पासवर्ड'],
+  importTitle: ['Bring in a backup file', 'बैकअप फ़ाइल से डेटा लाएँ'],
+  importHint: ['Choose a backup .json or .xlsx (from the Backup folder, a pendrive, WhatsApp, Google Drive…). Today\'s data is backed up first.', 'बैकअप .json या .xlsx फ़ाइल चुनें (Backup फ़ोल्डर, पेनड्राइव, WhatsApp, Google Drive…)। अभी का डेटा पहले बैकअप हो जाएगा।'],
+  chooseFile: ['Choose backup file', 'बैकअप फ़ाइल चुनें'], exportFile: ['Save a backup file', 'बैकअप फ़ाइल सेव करें'],
+  importSure: ['Replace all current data with this file? (Current data is backed up first.)', 'अभी का सारा डेटा इस फ़ाइल से बदलें? (अभी का डेटा पहले बैकअप होगा)'],
+  imported: ['Backup loaded ✓', 'बैकअप आ गया ✓'], pickIcon: ['Pick icon', 'आइकन चुनें'], editType: ['Edit type', 'प्रकार बदलें'],
+  forgot: ['Forgot? Put an empty file named RESET-PASSWORD.txt in the KCC-Vehicles-Data folder and start the app again.', 'भूल गए? KCC-Vehicles-Data फ़ोल्डर में RESET-PASSWORD.txt नाम की खाली फ़ाइल बनाकर ऐप दोबारा खोलें।'],
 };
 let lang = (() => { try { return localStorage.getItem('kcc-lang') || 'hi'; } catch { return 'hi'; } })();
 const t = (k) => (T[k] ? T[k][lang === 'hi' ? 1 : 0] : k);
@@ -183,18 +238,24 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtDate = (d) => (d ? d.split('-').reverse().join('-') : '');
 let D = null; // all data
+let token = (() => { try { return sessionStorage.getItem('kcc-token'); } catch { return null; } })();
 let section = 'dashboard';
 let filt = { q: '', type: '', place: '', status: '', showOff: false };
 let mfilt = { q: '', place: '', from: '', to: '' };
 let selected = new Set();
+let lastAct = Date.now();
 const SECTIONS = [
-  ['dashboard', '📊'], ['vehicles', '🚜'], ['moves', '🔁'], ['places', '📍'], ['types', '🏷️'], ['backup', '💾'],
+  ['dashboard', '📊'], ['vehicles', '🚜'], ['moves', '🔁'], ['places', '📍'], ['types', '🏷️'], ['backup', '💾'], ['settings', '⚙️'],
   // Future sections (diesel, service, rent…) go here as new entries.
 ];
+const THEMES = { orange: ['#e8590c', '#ff922b'], blue: ['#1c7ed6', '#4dabf7'], green: ['#2f9e44', '#69db7c'], purple: ['#7048e8', '#9775fa'], red: ['#e03131', '#ff6b6b'], teal: ['#0c8599', '#3bc9db'] };
+const unlocked = () => Boolean(token);
+function setToken(tk) { token = tk; try { tk ? sessionStorage.setItem('kcc-token', tk) : sessionStorage.removeItem('kcc-token'); } catch {} }
 
 async function api(method, url, body) {
-  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-App': 'KCC' }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-App': 'KCC', 'X-Token': token || '' }, body: body ? JSON.stringify(body) : undefined });
   const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && data.error === 'LOCKED') { setToken(null); render(); throw new Error(t('lockedNow')); }
   if (!r.ok) throw new Error(data.error || 'Error ' + r.status);
   return data;
 }
@@ -202,18 +263,32 @@ function toast(msg, err) {
   const el = document.createElement('div');
   el.className = 'toast' + (err ? ' err' : '');
   el.textContent = msg;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), err ? 4500 : 2000);
+  let box = $('.toasts');
+  if (!box) { box = document.createElement('div'); box.className = 'toasts'; document.body.appendChild(box); }
+  box.appendChild(el);
+  setTimeout(() => el.remove(), err ? 4500 : 2200);
 }
 async function act(fn, okMsg = t('saved')) {
   try { const r = await fn(); await load(); if (okMsg) toast(okMsg); return r || true; } catch (e) { toast(e.message, true); return null; }
 }
 async function load() {
   try { D = await api('GET', '/api/data'); } catch { return showClosed(); }
+  if (token && !D.meta.unlocked) setToken(null);
   render();
 }
 
-const typeOf = (id) => D.types.find((x) => x.id === id) || { name: '?', icon: '🚗' };
+/* ---------------- icons ---------------- */
+const ICON_RE = ICON_MATCH.map(([src, k]) => [new RegExp(src, 'i'), k]);
+const typeOf = (id) => D.types.find((x) => x.id === id) || { name: '?', icon: '' };
+function iconKey(ty) {
+  if (ty.icon && ty.icon.startsWith('svg:') && ICONS[ty.icon.slice(4)]) return ty.icon.slice(4);
+  const m = ICON_RE.find(([re]) => re.test(ty.name || ''));
+  return m ? m[1] : 'truck';
+}
+const svg = (key, size) => `<span class="ico">${ICONS[key][1].replace('width="64" height="64"', `width="${size}" height="${size}"`)}</span>`;
+const ico = (ty, size = 28) => svg(iconKey(ty), size);
+const vIco = (v, size) => ico(typeOf(v.typeId), size);
+
 const placeOf = (id) => D.places.find((x) => x.id === id);
 const vLabel = (v) => [v.number, v.name].filter(Boolean).join(' · ');
 const live = () => D.vehicles.filter((v) => v.status !== 'off');
@@ -227,17 +302,35 @@ function expiring(v) {
 const badge = (s) => `<span class="badge b-${esc(s)}">${esc(t(s))}</span>`;
 
 /* ---------------- shell ---------------- */
+function applyLook() {
+  const s = D.settings;
+  const [a, b] = THEMES[s.theme] || THEMES.orange;
+  document.documentElement.style.setProperty('--accent', a);
+  document.documentElement.style.setProperty('--accent-2', b);
+  document.body.classList.toggle('dark', Boolean(s.dark));
+  document.body.classList.toggle('locked', !unlocked());
+  document.title = s.appName || 'KCC Vehicles';
+  $('#appName').textContent = s.appName || 'KCC Vehicles';
+  $('#company').textContent = s.company || '';
+  $('#logo').innerHTML = svg('backhoe', 34);
+}
+const visibleSections = () => SECTIONS.filter(([k]) => (k === 'settings' ? unlocked() : k === 'dashboard' || unlocked() || D.settings.sections[k] !== false));
 function renderNav() {
-  $('#nav').innerHTML = SECTIONS.map(([k, ico]) => `<button class="${section === k ? 'on' : ''}" data-go="${k}">${ico} ${esc(t(k))}${k === 'vehicles' ? `<span class="count">${live().length}</span>` : ''}</button>`).join('');
+  if (!visibleSections().some(([k]) => k === section)) section = 'dashboard';
+  $('#nav').innerHTML = visibleSections().map(([k, i]) => `<button class="${section === k ? 'on' : ''}" data-go="${k}">${i} ${esc(t(k))}${k === 'vehicles' ? `<span class="count">${live().length}</span>` : ''}</button>`).join('');
   document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
-  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+  $('#lockBtn').textContent = unlocked() ? t('unlockedBtn') : t('lockedBtn');
+  $('#lockBtn').classList.toggle('unlocked', unlocked());
+  $('#quitBtn').textContent = t('quit');
   $('#saved').textContent = D.meta.lastSaved ? `${t('savedAt')}: ${new Date(D.meta.lastSaved).toLocaleTimeString()}` : '';
 }
 function render() {
   if (!D) return;
+  applyLook();
   renderNav();
-  const banner = D.meta.excelError ? `<div class="banner">⚠️ ${esc(t('excelLocked'))}</div>` : '';
-  $('#main').innerHTML = banner + ({ dashboard, vehicles, moves, places, types, backup }[section])();
+  const banner = (D.meta.excelError ? `<div class="banner">⚠️ ${esc(t('excelLocked'))}</div>` : '')
+    + `<div class="viewbar viewonly">🔒 ${esc(t('viewOnly'))} <span style="flex:1"></span><button class="btn sm" data-unlock>🔑 ${t('unlock')}</button></div>`;
+  $('#main').innerHTML = banner + ({ dashboard, vehicles, moves, places, types, backup, settings }[section])();
   if (section === 'backup') loadBackups();
 }
 function go(k, f) { section = k; if (f) filt = { ...filt, ...f }; selected.clear(); render(); window.scrollTo(0, 0); }
@@ -249,7 +342,8 @@ function dashboard() {
   const alerts = L.flatMap((v) => expiring(v).map((x) => ({ v, ...x })));
   const placesUsed = D.places.filter((p) => L.some((v) => v.placeId === p.id));
   const unplaced = L.filter((v) => !placeOf(v.placeId));
-  const chip = (v) => `<span class="chip ${v.status === 'repair' ? 'repair' : ''}" data-view="${v.id}" title="${esc(t(v.status))}">${typeOf(v.typeId).icon} ${esc(vLabel(v))}</span>`;
+  const chip = (v) => `<span class="chip ${v.status === 'repair' ? 'repair' : ''}" data-view="${v.id}" title="${esc(t(v.status))}">${vIco(v, 22)} ${esc(vLabel(v))}</span>`;
+  const kindIco = (k) => ({ site: '🏗️', workshop: '🔧', office: '🏢' }[k] || '🏬');
   return `
   <div class="head"><h1>📊 ${t('dashboard')}</h1><span class="sp"></span>
     <button class="btn primary big" data-new-vehicle>＋ ${t('addVehicle')}</button>
@@ -263,18 +357,18 @@ function dashboard() {
     <div class="stat ${alerts.length ? 'bad' : ''}"><div class="v">${alerts.length}</div><div class="l">📄 ${t('papers')}</div></div>
   </div>
   <div class="card"><h2>${t('byType')}</h2>
-    <div class="types">${D.types.map((ty) => `<button class="type-tile" data-filter-type="${ty.id}"><div class="ico">${esc(ty.icon)}</div><div class="n">${L.filter((v) => v.typeId === ty.id).length}</div><div class="t">${esc(ty.name)}</div></button>`).join('')}</div>
+    <div class="types">${D.types.map((ty) => `<button class="type-tile" data-filter-type="${ty.id}">${ico(ty, 58)}<div class="n">${L.filter((v) => v.typeId === ty.id).length}</div><div class="t">${esc(ty.name)}</div></button>`).join('')}</div>
   </div>
   <div class="card"><h2>📍 ${t('where')}</h2>
     <div class="places">
       ${placesUsed.map((p) => { const here = L.filter((v) => v.placeId === p.id); return `
-        <div class="place"><div class="place-h" data-filter-place="${p.id}">${p.kind === 'site' ? '🏗️' : p.kind === 'workshop' ? '🔧' : p.kind === 'office' ? '🏢' : '🏬'} <b>${esc(p.name)}</b><span class="n">${here.length}</span></div>
+        <div class="place"><div class="place-h" data-filter-place="${p.id}">${kindIco(p.kind)} <b>${esc(p.name)}</b><span class="n">${here.length}</span></div>
         <div class="chips">${here.map(chip).join('')}</div></div>`; }).join('')}
       ${unplaced.length ? `<div class="place"><div class="place-h">❔ <b>${t('notPlaced')}</b><span class="n">${unplaced.length}</span></div><div class="chips">${unplaced.map(chip).join('')}</div></div>` : ''}
     </div>
-    ${!L.length ? `<div class="empty">${t('nothing')} — <button class="btn primary" data-new-vehicle>＋ ${t('addVehicle')}</button></div>` : ''}
+    ${!L.length ? `<div class="empty">${t('nothing')}</div>` : ''}
   </div>
-  ${alerts.length ? `<div class="card"><h2>📄 ${t('alerts')}</h2><table><tbody>${alerts.map((a) => `<tr><td>${typeOf(a.v.typeId).icon} <b>${esc(vLabel(a.v))}</b></td><td>${a.label}</td><td>${fmtDate(a.date)}</td><td><span class="badge ${a.expired ? 'b-exp' : 'b-repair'}">${a.expired ? t('expired') : t('soon')}</span></td><td class="num"><button class="btn sm" data-edit="${a.v.id}">${t('edit')}</button></td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  ${alerts.length ? `<div class="card"><h2>📄 ${t('alerts')}</h2><table><tbody>${alerts.map((a) => `<tr><td><div class="tcell">${vIco(a.v, 28)} <b>${esc(vLabel(a.v))}</b></div></td><td>${a.label}</td><td>${fmtDate(a.date)}</td><td><span class="badge ${a.expired ? 'b-exp' : 'b-repair'}">${a.expired ? t('expired') : t('soon')}</span></td><td class="num"><button class="btn sm" data-edit="${a.v.id}">${t('edit')}</button></td></tr>`).join('')}</tbody></table></div>` : ''}`;
 }
 
 /* ---------------- vehicles ---------------- */
@@ -296,7 +390,7 @@ function vehicles() {
     <button class="btn primary" data-new-vehicle>＋ ${t('addVehicle')}</button></div>
   <div class="filters">
     <input class="search" id="q" placeholder="🔍 ${esc(t('search'))}" value="${esc(filt.q)}">
-    <select data-f="type"><option value="">${t('allTypes')}</option>${D.types.map((x) => `<option value="${x.id}" ${String(x.id) === String(filt.type) ? 'selected' : ''}>${esc(x.icon + ' ' + x.name)}</option>`).join('')}</select>
+    <select data-f="type"><option value="">${t('allTypes')}</option>${D.types.map((x) => `<option value="${x.id}" ${String(x.id) === String(filt.type) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
     <select data-f="place"><option value="">${t('allPlaces')}</option>${D.places.map((x) => `<option value="${x.id}" ${String(x.id) === String(filt.place) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
     <select data-f="status"><option value="">${t('allStatus')}</option>${['working', 'idle', 'repair', 'off'].map((s) => `<option value="${s}" ${filt.status === s ? 'selected' : ''}>${t(s)}</option>`).join('')}</select>
     <label class="btn"><input type="checkbox" id="showOff" ${filt.showOff ? 'checked' : ''}> ${t('showOff')}</label>
@@ -305,7 +399,7 @@ function vehicles() {
     <table><thead><tr><th style="width:32px"><input type="checkbox" id="selAll"></th><th>${t('type')}</th><th>${t('number')} / ${t('name')}</th><th>${t('place')}</th><th>${t('status')}</th><th>${t('driver')}</th><th></th></tr></thead>
     <tbody>${list.map((v) => { const ex = expiring(v); const p = placeOf(v.placeId); return `<tr>
       <td><input type="checkbox" data-sel="${v.id}" ${selected.has(v.id) ? 'checked' : ''}></td>
-      <td>${esc(typeOf(v.typeId).icon)} ${esc(typeOf(v.typeId).name)}</td>
+      <td><div class="tcell">${vIco(v, 34)} ${esc(typeOf(v.typeId).name)}</div></td>
       <td><b>${esc(v.number || '—')}</b><span class="sub">${esc(v.name)}${v.ownership === 'rent' ? ' · ' + t('rent') : ''}</span></td>
       <td>${p ? `<b>${esc(p.name)}</b>` : `<span class="muted">${t('notPlaced')}</span>`}<span class="sub">${v.since ? t('since') + ' ' + fmtDate(v.since) : ''}</span></td>
       <td>${badge(v.status)} ${ex.map((x) => `<span class="badge ${x.expired ? 'b-exp' : 'b-repair'}" title="${fmtDate(x.date)}">${x.label}</span>`).join(' ')}</td>
@@ -316,18 +410,19 @@ function vehicles() {
   </div>`;
 }
 
-const ICONS = ['🚜', '🏗️', '🚛', '🚚', '🛢️', '🌀', '🏍️', '🛵', '🚙', '🚗', '🚐', '🛻', '🚒', '⚙️', '🔧', '⛽'];
-function vehicleForm(v) {
+function vehicleForm(v, draft) {
+  if (!unlocked()) return askUnlock();
   const isNew = !v;
-  v = v || { typeId: D.types[0]?.id, status: 'working', ownership: 'own' };
+  const orig = v;
+  v = { ...(v || { typeId: D.types[0]?.id, status: 'working', ownership: 'own' }), ...(draft || {}) };
   const sites = D.places.filter((p) => p.active !== false);
   modal(isNew ? '＋ ' + t('addVehicle') : '✏️ ' + t('editVehicle'), `
     <form id="vf" class="grid">
-      <label class="f full">${t('type')} *<div class="seg">${D.types.map((x) => `<button type="button" data-type="${x.id}" class="${x.id === v.typeId ? 'on' : ''}">${esc(x.icon)} ${esc(x.name)}</button>`).join('')}<button type="button" data-quick-type>＋</button></div></label>
+      <label class="f full">${t('type')} *<div class="seg">${D.types.map((x) => `<button type="button" data-type="${x.id}" class="${x.id === v.typeId ? 'on' : ''}">${ico(x, 30)} ${esc(x.name)}</button>`).join('')}<button type="button" data-quick-type>＋ ${t('newType')}</button></div></label>
       <label class="f">${t('number')}<input name="number" value="${esc(v.number)}" placeholder="MP09 AB 1234" maxlength="30" autofocus></label>
       <label class="f">${t('name')}<input name="name" value="${esc(v.name)}" placeholder="JCB 3DX / Hitachi 200 / Splendor" maxlength="80"></label>
-      ${isNew ? `<label class="f">${t('newVehicleWhere')}<select name="placeId"><option value="">${t('select')}</option>${sites.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
-      <label class="f">${t('since')}<input type="date" name="since" value="${D.meta.today}" max="${D.meta.today}"></label>` : ''}
+      ${isNew ? `<label class="f">${t('newVehicleWhere')}<select name="placeId"><option value="">${t('select')}</option>${sites.map((p) => `<option value="${p.id}" ${String(v.placeId) === String(p.id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label class="f">${t('since')}<input type="date" name="since" value="${esc(v.since || D.meta.today)}" max="${D.meta.today}"></label>` : ''}
       <label class="f">${t('status')}<select name="status">${['working', 'idle', 'repair', 'off'].map((s) => `<option value="${s}" ${v.status === s ? 'selected' : ''}>${t(s)}</option>`).join('')}</select></label>
       <label class="f">${t('ownership')}<select name="ownership"><option value="own">${t('own')}</option><option value="rent" ${v.ownership === 'rent' ? 'selected' : ''}>${t('rent')}</option></select></label>
       <label class="f">${t('driver')}<input name="driver" value="${esc(v.driver)}" maxlength="60"></label>
@@ -340,14 +435,12 @@ function vehicleForm(v) {
   `${isNew ? '' : `<button class="btn danger" id="vdel" style="margin-right:auto">🗑️ ${t('del')}</button>`}<button class="btn" data-close>${t('cancel')}</button><button class="btn primary" id="vsave">💾 ${t('save')}</button>`);
   let typeId = v.typeId;
   const m = $('#modal');
-  m.querySelectorAll('[data-type]').forEach((b) => b.onclick = () => { typeId = Number(b.dataset.type); m.querySelectorAll('[data-type]').forEach((x) => x.classList.toggle('on', x === b)); });
-  m.querySelector('[data-quick-type]').onclick = async () => {
-    const name = prompt(t('newType'));
-    if (!name) return;
-    const tp = await act(() => api('POST', '/api/types', { name, icon: '🚗' }));
-    if (tp) vehicleForm({ ...v, ...formData(), typeId: tp.id, id: v.id });
-  };
   const formData = () => Object.fromEntries(new FormData($('#vf')).entries());
+  m.querySelectorAll('[data-type]').forEach((b) => b.onclick = () => { typeId = Number(b.dataset.type); m.querySelectorAll('[data-type]').forEach((x) => x.classList.toggle('on', x === b)); });
+  m.querySelector('[data-quick-type]').onclick = () => {
+    const keep = { ...formData(), typeId };
+    typeForm(null, (tp) => vehicleForm(orig, { ...keep, typeId: tp.id }), () => vehicleForm(orig, keep));
+  };
   const save = async () => {
     const body = { ...formData(), typeId };
     const ok = await act(() => (isNew ? api('POST', '/api/vehicles', body) : api('PUT', '/api/vehicles/' + v.id, body)));
@@ -361,7 +454,7 @@ function vehicleForm(v) {
 function vehicleView(v) {
   const hist = D.moves.filter((m) => m.vehicleId === v.id).sort((a, b) => (a.date + a.at < b.date + b.at ? 1 : -1));
   const p = placeOf(v.placeId);
-  modal(`${typeOf(v.typeId).icon} ${esc(vLabel(v))}`, `
+  modal(`${vIco(v, 34)} ${esc(vLabel(v))}`, `
     <div class="kv">
       <span>${t('type')}</span><b>${esc(typeOf(v.typeId).name)}</b>
       <span>${t('place')}</span><b>${p ? esc(p.name) : '—'} ${v.since ? '<span class="muted">(' + t('since') + ' ' + fmtDate(v.since) + ')</span>' : ''}</b>
@@ -379,6 +472,7 @@ function vehicleView(v) {
 }
 
 function moveForm(ids) {
+  if (!unlocked()) return askUnlock();
   const pre = new Set(ids || []);
   const L = live();
   modal('🔁 ' + t('send'), `
@@ -388,8 +482,8 @@ function moveForm(ids) {
       <label class="f">${t('driver')}<input name="driver" maxlength="60"></label>
       <label class="f full">${t('note')}<input name="note" maxlength="300"></label>
       <div class="f full"><label class="f">${t('pickVehicles')} *</label>
-        <input class="search" id="mq" placeholder="🔍 ${esc(t('search'))}" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:10px;margin:4px 0">
-        <div class="pick" id="mpick">${L.map((v) => `<label data-txt="${esc([v.number, v.name, typeOf(v.typeId).name, placeOf(v.placeId)?.name].join(' ').toLowerCase())}"><input type="checkbox" value="${v.id}" ${pre.has(v.id) ? 'checked' : ''}> ${typeOf(v.typeId).icon} <b>${esc(vLabel(v))}</b> <span class="muted tiny">@ ${esc(placeOf(v.placeId)?.name || '—')}</span></label>`).join('')}</div>
+        <input id="mq" placeholder="🔍 ${esc(t('search'))}" style="width:100%;padding:9px;border:1px solid var(--border);border-radius:12px;margin:4px 0;background:var(--surface)">
+        <div class="pick" id="mpick">${L.map((v) => `<label data-txt="${esc([v.number, v.name, typeOf(v.typeId).name, placeOf(v.placeId)?.name].join(' ').toLowerCase())}"><input type="checkbox" value="${v.id}" ${pre.has(v.id) ? 'checked' : ''}> ${vIco(v, 26)} <b>${esc(vLabel(v))}</b> <span class="muted tiny">@ ${esc(placeOf(v.placeId)?.name || '—')}</span></label>`).join('')}</div>
       </div>
     </form>`,
   `<button class="btn" data-close>${t('cancel')}</button><button class="btn primary" id="msave">🔁 ${t('send')}</button>`);
@@ -424,7 +518,7 @@ function moves() {
   </div>
   <div class="card table-wrap" style="padding:0"><table><thead><tr><th>${t('date')}</th><th>${t('vehicle')}</th><th>${t('from')}</th><th>${t('to')}</th><th>${t('driver')}</th><th>${t('note')}</th><th></th></tr></thead>
   <tbody>${list.map((m) => { const v = vOf[m.vehicleId] || {}; return `<tr>
-    <td>${fmtDate(m.date)}</td><td>${typeOf(v.typeId).icon} <b>${esc(v.number || m.vehicleNumber || '')}</b><span class="sub">${esc(v.name || m.vehicleName || '')}</span></td>
+    <td>${fmtDate(m.date)}</td><td><div class="tcell">${v.id ? vIco(v, 30) : ''}<div><b>${esc(v.number || m.vehicleNumber || '')}</b><span class="sub">${esc(v.name || m.vehicleName || '')}</span></div></div></td>
     <td class="muted">${esc(m.fromName)}</td><td><b>${esc(m.toName)}</b></td><td>${esc(m.driver)}</td><td class="tiny">${esc(m.note)}</td>
     <td class="num">${latest[m.vehicleId] === m.id ? `<button class="btn sm danger" data-undo="${m.id}">↩️ ${t('undo')}</button>` : ''}</td></tr>`; }).join('')}</tbody></table>
   ${!list.length ? `<div class="empty">${t('nothing')}</div>` : ''}</div>`;
@@ -437,7 +531,7 @@ function places() {
   const list = [...D.places].sort((a, b) => (a.active === false) - (b.active === false) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.name.localeCompare(b.name));
   return `
   <div class="head"><h1>📍 ${t('places')}</h1></div>
-  <div class="card"><form id="pf" class="filters" style="margin:0">
+  <div class="card adm"><form id="pf" class="filters" style="margin:0">
     <input name="name" class="search" placeholder="${esc(t('newPlace'))} — e.g. Indore Ring Road Site" maxlength="60" required>
     <select name="kind">${KINDS.map((k) => `<option value="${k}">${t(k)}</option>`).join('')}</select>
     <button class="btn primary">＋ ${t('newPlace')}</button></form></div>
@@ -450,30 +544,48 @@ function places() {
 function types() {
   const L = live();
   return `
-  <div class="head"><h1>🏷️ ${t('types')}</h1></div>
-  <div class="card"><form id="tf" style="display:grid;gap:10px">
-    <div class="filters" style="margin:0"><input name="name" class="search" placeholder="${esc(t('newType'))} — e.g. Dumper, Crane, Roller" maxlength="40" required><button class="btn primary">＋ ${t('newType')}</button></div>
-    <div class="icons" id="ticons">${ICONS.map((i, n) => `<button type="button" class="${n === 0 ? 'on' : ''}" data-icon="${i}">${i}</button>`).join('')}</div></form></div>
-  <div class="card table-wrap" style="padding:0"><table><thead><tr><th>${t('icon')}</th><th>${t('type')}</th><th class="num">${t('count')}</th><th></th></tr></thead>
-  <tbody>${D.types.map((x) => `<tr><td style="font-size:22px">${esc(x.icon)}</td><td><b>${esc(x.name)}</b></td>
-    <td class="num"><button class="btn sm" data-filter-type="${x.id}">${L.filter((v) => v.typeId === x.id).length}</button></td>
-    <td><div class="row-actions"><button class="btn sm" data-tedit="${x.id}">✏️</button><button class="btn sm danger" data-tdel="${x.id}">🗑️</button></div></td></tr>`).join('')}</tbody></table></div>`;
+  <div class="head"><h1>🏷️ ${t('types')}</h1><span class="sp"></span><button class="btn primary adm" data-new-type>＋ ${t('newType')}</button></div>
+  <div class="types">${D.types.map((x) => `<div class="type-tile" style="cursor:default">${ico(x, 72)}<div class="n">${L.filter((v) => v.typeId === x.id).length}</div><div class="t">${esc(x.name)}</div>
+    <div class="row-actions" style="justify-content:center;margin-top:6px"><button class="btn sm" data-filter-type="${x.id}">🚜</button><button class="btn sm" data-tedit="${x.id}">✏️</button><button class="btn sm danger" data-tdel="${x.id}">🗑️</button></div></div>`).join('')}</div>`;
+}
+function iconPicker(cur) {
+  return `<div class="icon-grid" id="igrid">${Object.entries(ICONS).map(([k, [label]]) => `<button type="button" data-ikey="${k}" class="${k === cur ? 'on' : ''}">${svg(k, 54)}<span>${esc(label)}</span></button>`).join('')}</div>`;
+}
+function typeForm(ty, after, onCancel) {
+  if (!unlocked()) return askUnlock();
+  let key = ty ? iconKey(ty) : 'truck';
+  modal(ty ? '✏️ ' + t('editType') : '＋ ' + t('newType'), `
+    <label class="f">${t('name')} *<input id="tname" value="${esc(ty?.name || '')}" maxlength="40" placeholder="e.g. Dumper, Crane, Roller, Generator" autofocus></label>
+    <p class="f" style="margin:14px 0 6px"><b>${t('pickIcon')}</b></p>${iconPicker(key)}`,
+  `<button class="btn" id="tcancel">${t('cancel')}</button><button class="btn primary" id="tsave">💾 ${t('save')}</button>`);
+  const grid = $('#igrid');
+  $('#tname').oninput = (e) => { if (!ty) { const m = ICON_RE.find(([re]) => re.test(e.target.value)); if (m) { key = m[1]; grid.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.ikey === key)); } } };
+  grid.onclick = (e) => { const b = e.target.closest('[data-ikey]'); if (!b) return; key = b.dataset.ikey; grid.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); };
+  $('#tcancel').onclick = () => (onCancel ? onCancel() : closeModal());
+  $('#tsave').onclick = async () => {
+    const body = { name: $('#tname').value, icon: 'svg:' + key };
+    const r = await act(() => (ty ? api('PUT', '/api/types/' + ty.id, body) : api('POST', '/api/types', body)));
+    if (r) { if (after) after(r); else closeModal(); }
+  };
 }
 
 /* ---------------- backup ---------------- */
 function backup() {
+  const canExcel = unlocked() || D.settings.showExcelToViewer !== false;
   return `
   <div class="head"><h1>💾 ${t('backup')}</h1></div>
   <div class="card"><div class="kv">
     <span>${t('excelFile')}</span><b style="word-break:break-all">${esc(D.meta.excelPath)}</b>
     <span>${t('dataFolder')}</span><span style="word-break:break-all">${esc(D.meta.dataDir)}</span></div>
     <div class="head" style="margin:14px 0 0">
-      <button class="btn primary" data-open="excel">📗 ${t('openExcel')}</button>
-      <button class="btn" data-open="folder">📂 ${t('openFolder')}</button>
-      <button class="btn" id="bnow">💾 ${t('backupNow')}</button></div>
+      ${canExcel ? `<button class="btn primary" data-open="excel">📗 ${t('openExcel')}</button><button class="btn" data-open="folder">📂 ${t('openFolder')}</button>` : ''}
+      <button class="btn" id="bnow">💾 ${t('backupNow')}</button>
+      <a class="btn adm" href="/api/export" download>📤 ${t('exportFile')}</a></div>
     <p class="tiny muted">${lang === 'hi'
       ? 'हर बदलाव तुरंत सेव होता है। ऐप खोलने और बंद करने पर Backup फ़ोल्डर में तारीख वाली कॉपी बनती है (आख़िरी 200 रखी जाती हैं)। पूरा "KCC-Vehicles" फ़ोल्डर पेनड्राइव / Google Drive में कॉपी कर लें — यही पूरा बैकअप है।'
       : 'Every change is saved at once. On every start and close a dated copy goes into the Backup folder (last 200 kept). Copy the whole "KCC-Vehicles" folder to a pendrive / Google Drive — that is a full backup.'}</p></div>
+  <div class="card adm"><h2>📥 ${t('importTitle')}</h2><p class="tiny muted">${t('importHint')}</p>
+    <label class="btn primary" style="cursor:pointer">📂 ${t('chooseFile')}<input type="file" id="importFile" accept=".json,.xlsx" hidden></label></div>
   <div class="card"><h2>${t('backups')}</h2><div id="blist" class="table-wrap">…</div></div>`;
 }
 async function loadBackups() {
@@ -482,6 +594,71 @@ async function loadBackups() {
   if (!el) return;
   el.innerHTML = `<table><tbody>${list.map((b) => `<tr><td>${new Date(b.at).toLocaleString()}</td><td class="tiny muted">${esc(b.name)}</td><td>${b.excel ? '📗' : ''}</td><td class="num"><button class="btn sm" data-restore="${esc(b.name)}">↩️ ${t('restore')}</button></td></tr>`).join('')}</tbody></table>`;
 }
+async function importFile(file) {
+  if (!file || !confirm(t('importSure') + '\n\n' + file.name)) return;
+  const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(file); });
+  const r = await act(() => api('POST', '/api/import', { fileName: file.name, base64: b64 }), false);
+  if (r) toast(`${t('imported')} — ${r.vehicles} ${t('count')}, ${r.places} ${t('places')}`);
+}
+
+/* ---------------- settings (owner only) ---------------- */
+function settings() {
+  const s = D.settings;
+  return `
+  <div class="head"><h1>⚙️ ${t('settings')}</h1><span class="sp"></span><button class="btn primary" id="ssave">💾 ${t('save')}</button></div>
+  <div class="card"><form id="sf" class="grid">
+    <label class="f">${t('appNameL')}<input name="appName" value="${esc(s.appName)}" maxlength="40"></label>
+    <label class="f">${t('companyL')}<input name="company" value="${esc(s.company)}" maxlength="60"></label>
+    <div class="f full"><span>${t('themeL')}</span><div class="swatches" id="sw">${Object.entries(THEMES).map(([k, [a, b]]) => `<button type="button" data-theme="${k}" class="${s.theme === k ? 'on' : ''}" style="background:linear-gradient(135deg,${a},${b})" title="${k}"></button>`).join('')}</div></div>
+    <label class="toggle full"><input type="checkbox" name="dark" ${s.dark ? 'checked' : ''}> 🌙 ${t('darkL')}</label>
+    <label class="f">${t('autoLockL')}<select name="autoLockMin">${[5, 10, 15, 30, 60, 120].map((n) => `<option ${s.autoLockMin === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <div class="f full"><span>${t('sectionsL')}</span>
+      ${['vehicles', 'moves', 'places', 'types', 'backup'].map((k) => `<label class="toggle"><input type="checkbox" data-sec="${k}" ${s.sections[k] !== false ? 'checked' : ''}> ${t(k)}</label>`).join('')}
+      <label class="toggle"><input type="checkbox" name="showExcelToViewer" ${s.showExcelToViewer !== false ? 'checked' : ''}> 📗 ${t('excelViewerL')}</label></div>
+  </form></div>
+  <div class="card"><h2>🔑 ${t('changePass')}</h2><form id="pwf" class="grid">
+    <label class="f">${t('newPass')}<input type="password" name="p1" maxlength="64" autocomplete="new-password"></label>
+    <label class="f">${t('password2')}<input type="password" name="p2" maxlength="64" autocomplete="new-password"></label>
+    <div class="full"><button class="btn">🔑 ${t('changePass')}</button></div></form>
+    <p class="tiny muted">${t('forgot')}</p></div>`;
+}
+async function saveSettings() {
+  const f = $('#sf');
+  const body = {
+    appName: f.appName.value, company: f.company.value, theme: $('#sw .on')?.dataset.theme || D.settings.theme, dark: f.dark.checked,
+    autoLockMin: Number(f.autoLockMin.value), showExcelToViewer: f.showExcelToViewer.checked,
+    sections: Object.fromEntries([...f.querySelectorAll('[data-sec]')].map((x) => [x.dataset.sec, x.checked])),
+  };
+  await act(() => api('PUT', '/api/settings', body));
+}
+
+/* ---------------- lock / unlock ---------------- */
+function askUnlock() {
+  const first = !D.meta.hasPassword;
+  modal(first ? '🔑 ' + t('setPassTitle') : '🔒 ' + t('unlock'), `
+    <div class="lock-ico">${first ? '🛡️' : '🔒'}</div>
+    ${first ? `<p class="muted">${t('setPassHint')}</p>` : ''}
+    <form id="uf" class="grid" style="grid-template-columns:1fr">
+      <label class="f">${t('password')}<input type="password" name="p1" maxlength="64" autofocus autocomplete="current-password"></label>
+      ${first ? `<label class="f">${t('password2')}<input type="password" name="p2" maxlength="64"></label>` : ''}
+    </form>${first ? '' : `<p class="tiny muted">${t('forgot')}</p>`}`,
+  `<button class="btn" data-close>${t('cancel')}</button><button class="btn primary" id="ugo">🔓 ${t('unlock')}</button>`);
+  const go = async () => {
+    const f = $('#uf');
+    try {
+      if (first) {
+        if (f.p1.value !== f.p2.value) throw new Error(t('passMismatch'));
+        setToken((await api('POST', '/api/setpass', { password: f.p1.value })).token);
+      } else {
+        setToken((await api('POST', '/api/unlock', { password: f.p1.value })).token);
+      }
+      closeModal(); lastAct = Date.now(); await load(); toast('🔓 OK');
+    } catch (e) { toast(e.message, true); f.p1.select(); }
+  };
+  $('#ugo').onclick = go;
+  $('#uf').onsubmit = (e) => { e.preventDefault(); go(); };
+}
+async function lockNow() { await api('POST', '/api/lock').catch(() => {}); setToken(null); render(); toast('🔒'); }
 
 /* ---------------- modal ---------------- */
 function modal(title, body, foot) {
@@ -493,7 +670,8 @@ function closeModal() { $('#modal').innerHTML = ''; }
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', async (e) => {
-  const el = e.target.closest('button, [data-view], [data-filter-place], [data-filter-type], [data-filter-status]');
+  lastAct = Date.now();
+  const el = e.target.closest('button, a, [data-view], [data-filter-place], [data-filter-type], [data-filter-status]');
   if (!el) { if (e.target.classList.contains('modal-bg')) closeModal(); return; }
   const d = el.dataset;
   const vid = (k) => D.vehicles.find((v) => v.id === Number(d[k]));
@@ -503,24 +681,31 @@ document.addEventListener('click', async (e) => {
   if (d.filterType) { closeModal(); return go('vehicles', { type: d.filterType, place: '', status: '' }); }
   if (d.filterPlace) { closeModal(); return go('vehicles', { place: d.filterPlace, type: '', status: '' }); }
   if (d.filterStatus) return go('vehicles', { status: d.filterStatus, type: '', place: '' });
+  if (d.view) return vehicleView(vid('view'));
+  if (d.print !== undefined) return window.print();
+  if (d.open) { await api('POST', '/api/open', { what: d.open }).catch((er) => toast(er.message, true)); return; }
+  if (el.id === 'bnow') { await act(() => api('POST', '/api/backup')); return; }
+  if (el.id === 'quitBtn') return quit();
+  if (el.id === 'lockBtn' || d.unlock !== undefined) return unlocked() ? lockNow() : askUnlock();
+  // everything below changes data -> password needed
+  const editAction = d.newVehicle !== undefined || d.edit || d.move !== undefined || d.moveOne || d.moveSelected !== undefined || d.undo
+    || d.pedit || d.ptoggle || d.pdel || d.tedit || d.tdel || d.newType !== undefined || d.restore || el.id === 'ssave' || d.theme;
+  if (editAction && !unlocked()) return askUnlock();
   if (d.newVehicle !== undefined) return vehicleForm();
   if (d.edit) return vehicleForm(vid('edit'));
-  if (d.view) return vehicleView(vid('view'));
   if (d.move !== undefined) return moveForm([]);
   if (d.moveOne) return moveForm([Number(d.moveOne)]);
   if (d.moveSelected !== undefined) return moveForm([...selected]);
-  if (d.print !== undefined) return window.print();
   if (d.undo) { if (confirm(t('sure'))) await act(() => api('DELETE', '/api/moves/' + d.undo)); return; }
   if (d.pedit) { const p = placeOf(Number(d.pedit)); const name = prompt(t('name'), p.name); if (name) await act(() => api('PUT', '/api/places/' + p.id, { ...p, name })); return; }
   if (d.ptoggle) { const p = placeOf(Number(d.ptoggle)); await act(() => api('PUT', '/api/places/' + p.id, { ...p, active: p.active === false })); return; }
   if (d.pdel) { if (confirm(t('sure'))) await act(() => api('DELETE', '/api/places/' + d.pdel)); return; }
-  if (d.tedit) { const x = typeOf(Number(d.tedit)); const name = prompt(t('name'), x.name); if (name) await act(() => api('PUT', '/api/types/' + x.id, { ...x, name })); return; }
+  if (d.newType !== undefined) return typeForm(null);
+  if (d.tedit) return typeForm(typeOf(Number(d.tedit)));
   if (d.tdel) { if (confirm(t('sure'))) await act(() => api('DELETE', '/api/types/' + d.tdel)); return; }
-  if (d.icon) { document.querySelectorAll('#ticons button').forEach((b) => b.classList.toggle('on', b === el)); return; }
-  if (d.open) { await api('POST', '/api/open', { what: d.open }).catch((er) => toast(er.message, true)); return; }
   if (d.restore) { if (confirm(t('restoreSure'))) await act(() => api('POST', '/api/restore', { name: d.restore })); return; }
-  if (el.id === 'bnow') { await act(() => api('POST', '/api/backup')); return; }
-  if (el.id === 'quitBtn') return quit();
+  if (d.theme) { document.querySelectorAll('#sw button').forEach((b) => b.classList.toggle('on', b === el)); const [a, b] = THEMES[d.theme]; document.documentElement.style.setProperty('--accent', a); document.documentElement.style.setProperty('--accent-2', b); return; }
+  if (el.id === 'ssave') return saveSettings();
 });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'q') { filt.q = e.target.value; rerenderKeepFocus('q'); }
@@ -533,20 +718,41 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'showOff') { filt.showOff = e.target.checked; render(); }
   if (d.sel) { e.target.checked ? selected.add(Number(d.sel)) : selected.delete(Number(d.sel)); render(); }
   if (e.target.id === 'selAll') { filteredVehicles().forEach((v) => (e.target.checked ? selected.add(v.id) : selected.delete(v.id))); render(); }
+  if (e.target.id === 'importFile') { importFile(e.target.files[0]); e.target.value = ''; }
+  if (e.target.name === 'dark' && e.target.closest('#sf')) document.body.classList.toggle('dark', e.target.checked);
 });
 document.addEventListener('submit', async (e) => {
+  e.preventDefault(); // never reload the page
+  if (!['pf', 'pwf'].includes(e.target.id)) return; // other forms handle themselves
+  if (!unlocked()) return askUnlock();
   if (e.target.id === 'pf') {
-    e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target).entries());
     await act(() => api('POST', '/api/places', f));
   }
-  if (e.target.id === 'tf') {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target).entries());
-    await act(() => api('POST', '/api/types', { ...f, icon: $('#ticons button.on')?.dataset.icon }));
+  if (e.target.id === 'pwf') {
+    const f = e.target;
+    if (f.p1.value !== f.p2.value) return toast(t('passMismatch'), true);
+    const r = await act(() => api('POST', '/api/setpass', { password: f.p1.value }));
+    if (r) setToken(r.token);
   }
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', (e) => {
+  lastAct = Date.now();
+  if (e.key === 'Escape') closeModal();
+  // block browser shortcuts that are not part of the app
+  const k = e.key.toLowerCase();
+  if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k)) || (e.ctrlKey && ['u', 's', 'o', 'n', 't', 'w', 'h', 'j', 'd', 'g', 'f'].includes(k) && !e.shiftKey) || e.key === 'F3' || e.key === 'F7') {
+    e.preventDefault(); e.stopPropagation();
+  }
+}, true);
+// No right-click menu, no dragging things out of the app.
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+document.addEventListener('dragstart', (e) => e.preventDefault());
+document.addEventListener('drop', (e) => e.preventDefault());
+document.addEventListener('dragover', (e) => e.preventDefault());
+// Ctrl + mouse wheel zoom off (keeps layout tidy)
+document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+
 function rerenderKeepFocus(id) {
   const pos = $('#' + id).selectionStart;
   render();
@@ -568,9 +774,14 @@ async function quit() {
   setTimeout(() => window.close(), 800);
 }
 function showClosed() {
+  if ($('.closed')) return;
   document.body.insertAdjacentHTML('beforeend', `<div class="closed"><div><div style="font-size:48px">✅</div><p><b>${t('closedMsg')}</b></p><p class="muted">${t('reopen')}</p></div></div>`);
 }
-setInterval(() => { if (section !== 'backup' && !$('#modal').innerHTML && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) load(); }, 60000); // keep "Excel locked" banner fresh
+setInterval(() => {
+  // auto lock on screen after idle time (server also expires the password session)
+  if (unlocked() && D && Date.now() - lastAct > (D.settings.autoLockMin || 15) * 60000) { lockNow(); closeModal(); }
+  if (section !== 'backup' && !$('#modal').innerHTML && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) load();
+}, 30000);
 document.documentElement.lang = lang;
 load();
 </script>

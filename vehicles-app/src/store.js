@@ -16,6 +16,27 @@ const STATUS_LABEL = { working: 'Working / Chalu', idle: 'Idle / Khadi', repair:
 const KIND_LABEL = { site: 'Site', godown: 'Godown', office: 'Office', workshop: 'Workshop', other: 'Other' };
 const KEEP_BACKUPS = 200;
 
+export const DEFAULT_SETTINGS = {
+  appName: 'KCC Vehicles', company: '', theme: 'orange', dark: false, autoLockMin: 15, showExcelToViewer: true,
+  sections: { vehicles: true, moves: true, places: true, types: true, backup: true },
+};
+/** Settings without the password hash, safe to send to the screen. */
+export function publicSettings(s) {
+  const { passHash, passSalt, ...rest } = s || {};
+  return { ...DEFAULT_SETTINGS, ...rest, sections: { ...DEFAULT_SETTINGS.sections, ...(rest.sections || {}) } };
+}
+
+/** Check a data object (from file / backup / import) and fill missing parts. Never drops records. */
+export function normalize(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.vehicles)) throw new Error('Ye KCC Vehicles ka backup nahi hai / Not a KCC Vehicles backup');
+  for (const k of ['types', 'places', 'moves']) if (!Array.isArray(d[k])) d[k] = [];
+  d.settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}), sections: { ...DEFAULT_SETTINGS.sections, ...(d.settings?.sections || {}) } };
+  const maxId = Math.max(99, ...[d.types, d.places, d.vehicles, d.moves].flat().map((x) => Number(x.id) || 0));
+  if (!(Number(d.nextId) > maxId)) d.nextId = maxId + 1;
+  d.version = d.version || 1;
+  return d;
+}
+
 const pad = (n) => String(n).padStart(2, '0');
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const stamp = () => { const d = new Date(); return `${today()}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`; };
@@ -25,7 +46,7 @@ export function emptyData() {
   return {
     version: 1,
     nextId: 100,
-    types: DEFAULT_TYPES.map(([name, icon]) => ({ id: id++, name, icon })),
+    types: DEFAULT_TYPES.map(([name]) => ({ id: id++, name, icon: '' })), // icon '' = picked from the name
     places: DEFAULT_PLACES.map(([name, kind]) => ({ id: id++, name, kind, active: true })),
     vehicles: [],
     moves: [],
@@ -46,13 +67,19 @@ export class Store {
   }
 
   load() {
-    for (const p of [this.jsonPath, this.jsonPath + '.tmp']) {
+    const tries = [this.jsonPath, this.jsonPath + '.tmp'];
+    const exists = tries.some((p) => fs.existsSync(p));
+    // If the main file is damaged, fall back to the newest backup instead of starting empty.
+    if (exists) tries.push(...this.listBackups().map((b) => path.join(this.backupDir, b.name + '.json')));
+    for (const p of tries) {
       try {
-        const d = JSON.parse(fs.readFileSync(p, 'utf8'));
-        if (d && Array.isArray(d.vehicles)) return d;
+        const d = normalize(JSON.parse(fs.readFileSync(p, 'utf8')));
+        if (p !== this.jsonPath) this.writeJson(d);
+        return d;
       } catch { /* try next */ }
     }
-    const d = emptyData();
+    if (exists) throw new Error('vehicles.json kharab hai aur koi backup nahi mila');
+    const d = normalize(emptyData());
     this.writeJson(d);
     return d;
   }
@@ -115,11 +142,71 @@ export class Store {
 
   restore(name) {
     if (!/^[\w.-]+$/.test(name)) throw new Error('Bad backup name');
-    const d = JSON.parse(fs.readFileSync(path.join(this.backupDir, name + '.json'), 'utf8'));
-    if (!Array.isArray(d.vehicles)) throw new Error('Not a vehicles backup');
-    this.backup('before-restore');
+    return this.replaceData(JSON.parse(fs.readFileSync(path.join(this.backupDir, name + '.json'), 'utf8')), 'before-restore');
+  }
+
+  /** Replace all data with a backup. Current data is backed up first; the current password always stays. */
+  replaceData(d, reason) {
+    d = normalize(d);
+    // Keep this PC's look & sections. Only on a fresh install (look never changed) take the backup's name/colour.
+    const cur = this.data.settings || {};
+    const freshLook = cur.appName === DEFAULT_SETTINGS.appName && !cur.company && cur.theme === DEFAULT_SETTINGS.theme && !cur.dark;
+    d.settings = freshLook ? { ...d.settings } : { ...cur };
+    delete d.settings.passHash; delete d.settings.passSalt;
+    if (cur.passHash) { d.settings.passHash = cur.passHash; d.settings.passSalt = cur.passSalt; }
+    this.backup(reason);
     this.data = d;
     this.changed();
+    return { vehicles: d.vehicles.length, places: d.places.length, moves: d.moves.length };
+  }
+
+  /** Read an Excel file made by this app (Vehicles.xlsx or a backup .xlsx) back into data. */
+  async fromExcel(buf) {
+    const wb = new ExcelJS.Workbook();
+    try { await wb.xlsx.load(buf); } catch { throw new Error('Excel file khul nahi payi / Cannot read Excel file'); }
+    const rows = (sheetName) => {
+      const ws = wb.getWorksheet(sheetName);
+      if (!ws) return [];
+      const head = ws.getRow(1).values.map((v) => String(v ?? '').trim());
+      const out = [];
+      ws.eachRow((r, i) => {
+        if (i === 1) return;
+        const o = {};
+        head.forEach((h, c) => { if (h) { const v = r.getCell(c).value; o[h] = v == null ? '' : (v.text ?? v.result ?? v).toString().replace(/^'/, '').trim(); } });
+        out.push(o);
+      });
+      return out;
+    };
+    const ymd = (s) => { s = String(s || '').trim(); let m = s.match(/^(\d{2})-(\d{2})-(\d{4})$/); if (m) return `${m[3]}-${m[2]}-${m[1]}`; m = s.match(/^\d{4}-\d{2}-\d{2}/); return m ? m[0] : ''; };
+    const all = rows('All Vehicles');
+    if (!wb.getWorksheet('All Vehicles')) throw new Error('Isme "All Vehicles" sheet nahi hai — ye KCC Vehicles ki Excel nahi lagti');
+    let id = 100;
+    const types = []; const places = []; const vehicles = []; const moves = [];
+    const typeId = (name) => { name = name || 'Other'; let t = types.find((x) => x.name.toLowerCase() === name.toLowerCase()); if (!t) types.push(t = { id: id++, name, icon: '' }); return t.id; };
+    const kindOf = { site: 'site', godown: 'godown', office: 'office', workshop: 'workshop', other: 'other' };
+    const placeId = (name, kind) => { if (!name || name === '—' || name === '(new)') return null; let p = places.find((x) => x.name.toLowerCase() === name.toLowerCase()); if (!p) places.push(p = { id: id++, name, kind: kind || 'site', active: true }); return p.id; };
+    rows('Types').forEach((r) => r.Type && typeId(r.Type));
+    rows('Sites & Places').forEach((r) => { if (r.Name) { const pid = placeId(r.Name, kindOf[String(r.Kind).toLowerCase()] || 'site'); places.find((p) => p.id === pid).active = r.Active !== 'No'; } });
+    const statusOf = (s) => (/repair/i.test(s) ? 'repair' : /idle|khadi/i.test(s) ? 'idle' : /band|sold|off/i.test(s) ? 'off' : 'working');
+    for (const r of all) {
+      if (!r.Number && !r['Name / Model']) continue;
+      vehicles.push({
+        id: id++, typeId: typeId(r.Type), name: r['Name / Model'] || '', number: r.Number || '', placeId: placeId(r['Kahan hai (Location)']),
+        since: ymd(r['Kab se (Since)']), status: statusOf(r.Status), ownership: /rent|kiraya/i.test(r['Own / Rent']) ? 'rent' : 'own',
+        driver: r.Driver || '', driverPhone: r.Phone || '', insuranceUpto: ymd(r['Insurance upto']), pucUpto: ymd(r['PUC upto']),
+        fitnessUpto: ymd(r['Fitness upto']), notes: r.Notes || '', createdAt: new Date().toISOString(),
+      });
+    }
+    const hist = rows('Movement History').reverse(); // sheet is newest first
+    hist.forEach((r, i) => {
+      const v = vehicles.find((x) => (r.Number && x.number === r.Number) || (!r.Number && x.name === r.Vehicle));
+      if (!v) return;
+      moves.push({ id: id++, vehicleId: v.id, vehicleName: v.name, vehicleNumber: v.number, date: ymd(r.Date), fromPlaceId: placeId(r['From (Kahan se)']),
+        fromName: r['From (Kahan se)'] || '(new)', toPlaceId: placeId(r['To (Kahan)']), toName: r['To (Kahan)'] || '', driver: r.Driver || '', note: r.Note || '',
+        at: new Date(Date.now() - (hist.length - i) * 1000).toISOString() });
+    });
+    if (!places.length) DEFAULT_PLACES.forEach(([n, k]) => placeId(n, k));
+    return { version: 1, nextId: id, types, places, vehicles, moves };
   }
 }
 
@@ -176,7 +263,7 @@ export function expiring(v, days = 30) {
 
 export function buildWorkbook(d) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'KCC Vehicles';
+  wb.creator = d.settings?.appName || 'KCC Vehicles';
   wb.created = new Date();
   const used = new Set();
   const typeOf = Object.fromEntries(d.types.map((t) => [t.id, t]));
@@ -196,7 +283,7 @@ export function buildWorkbook(d) {
 
   // 1. Summary
   const sum = wb.addWorksheet(sheetName('Summary', used));
-  title(sum, 'KCC Vehicles — Summary', 'Updated: ' + new Date().toLocaleString('en-IN'));
+  title(sum, `${d.settings?.appName || 'KCC Vehicles'}${d.settings?.company ? ' — ' + d.settings.company : ''} — Summary`, 'Updated: ' + new Date().toLocaleString('en-IN'));
   sum.getCell(4, 1).value = 'Total vehicles (chalu)'; sum.getCell(4, 2).value = live.length; sum.getCell(4, 2).font = { bold: true, size: 14 };
   sum.getCell(5, 1).value = 'In repair'; sum.getCell(5, 2).value = live.filter((v) => v.status === 'repair').length;
   sum.getCell(6, 1).value = 'Band / Sold'; sum.getCell(6, 2).value = vehicles.length - live.length;

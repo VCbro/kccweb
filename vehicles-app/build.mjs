@@ -53,10 +53,14 @@ fs.writeFileSync(path.join(outDir, 'PEHLE PADHEIN - Read Me.txt'), [
   'KCC Vehicles',
   '============',
   '',
-  '1. KCC-Vehicles.exe par double-click karein. App window khul jayegi.',
+  '1. KCC-Vehicles.exe par double-click karein. App ki apni window khul jayegi.',
   '   (Windows "protected your PC" dikhaye to: More info -> Run anyway)',
-  '2. Gaadi jodein, site par bhejein. Har badlav turant save hota hai.',
+  '2. Pehli baar "Badlav / Setting" button se MALIK ka password banayein.',
+  '   Bina password ke koi sirf dekh sakta hai, kuch badal nahi sakta.',
   '3. App window band karte hi sab Excel me save hokar app band ho jati hai.',
+  '',
+  'NAYA VERSION LAGANA: sirf KCC-Vehicles.exe badlein. KCC-Vehicles-Data folder ko na chhedein.',
+  'Password bhool gaye: KCC-Vehicles-Data me RESET-PASSWORD.txt naam ki khali file banakar app kholein.',
   '',
   'Data isi folder me banta hai:  KCC-Vehicles-Data\\',
   '   Vehicles.xlsx  -> poora data Excel me (har site ki alag sheet)',
@@ -102,6 +106,9 @@ function patchPe(buf, ico) {
   const certOff = buf.readUInt32LE(dir(4)); const certSize = buf.readUInt32LE(dir(4) + 4);
   buf.writeUInt32LE(0, dir(4)); buf.writeUInt32LE(0, dir(4) + 4);
   if (certOff && certOff + certSize >= buf.length - 8) buf = buf.subarray(0, certOff);
+
+  // Windows GUI program: no black console window (use --console to keep it for debugging)
+  if (!process.argv.includes('--console')) buf.writeUInt16LE(2, opt + 68);
 
   // resources
   const rsrc = off(buf.readUInt32LE(dir(2)));
