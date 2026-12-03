@@ -29,7 +29,7 @@ A site incharge sees **only their own site(s)** and **only the cash in their own
 
 ## 🚜 Gaadiyon ka alag app (Windows .exe)
 Folder `vehicles-app/` me ek alag Windows app hai. Isme dikhta hai ki kitni gaadiyan hain, kaun si kahan hai, aur kab kahan gayi. Saara data Excel me save hota hai.
-Taiyar exe yahan hai: **`downloads/KCC-Vehicles-Windows.zip`**. Ise extract karke `KCC-Vehicles.exe` chalayein. Poori jaankari [vehicles-app/README.md](vehicles-app/README.md) me hai.
+Taiyar exe yahan hai: **`downloads/KCC-Vehicles-Windows.zip`**. Ise extract karke `KCC-Vehicles.exe` chalayein. Poori guide (screenshots ke saath): **`downloads/KCC-Vehicles-Guide.pdf`**. Developer jaankari [vehicles-app/README.md](vehicles-app/README.md) me hai.
 
 ## ⚙️ Settings: section chalu / band
 Main Admin **⚙️ Settings** me poora **Stock system** (stock report, items, chalan/transfer, site stock) chalu ya band kar sakta hai.
